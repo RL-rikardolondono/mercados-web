@@ -15,26 +15,28 @@ function aviso(t){const d=document.createElement("div");d.className="toast";d.te
 const num=(x,dec)=>Number(x).toLocaleString("es-CO",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 function fmt(o,x=o.precio){const d=x>=1000?2:x>=1?2:x>=.01?4:6;const t=num(x,d);return o.unidad==="USD"?"US$ "+t:o.unidad==="COP"?"$ "+t:o.unidad==="USc"?t+" ¢":t}
 const pct=c=>(c>=0?"▲ ":"▼ ")+num(Math.abs(c),2)+"%";
-const abierto=o=>o.grupo==="cripto"||(o.hora&&(Date.now()-new Date(o.hora))<25*60000);
+const abierto=o=>o.grupo==="cripto"||o.grupo==="skynet"||(o.hora&&(Date.now()-new Date(o.hora))<25*60000);
 function linea(s,up,w=200,h=60,area=true){if(!s||s.length<2)return"";const mn=Math.min(...s),mx=Math.max(...s),r=mx-mn||1;
  const pts=s.map((v,i)=>[(i/(s.length-1))*w,h-3-((v-mn)/r)*(h-6)]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
  const col=up?"#0eb24c":"#e0362c",id="g"+Math.random().toString(36).slice(2,8);
  return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${area?`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#${id})"/>`:""}<path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`}
 function logo(o){const bg=COLOR[o.grupo]||"#374151",pt=`<span class="pt" style="background:${abierto(o)?"#13c636":"#e0362c"}"></span>`;
+ if(o.simbolo==="SKC")return`<span class="logo"><img src="logo-skc.png" alt="">${pt}</span>`;
  if(o.icono)return`<span class="logo"><img src="${esc(o.icono)}" alt="" loading="lazy">${pt}</span>`;
  if(o.grupo==="acciones"||["EC","CIB","AVAL"].includes(o.simbolo))return`<span class="logo" style="background:${bg}"><img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(o.simbolo)}.png" alt="" loading="lazy" onerror="this.remove()"><span style="position:absolute">${esc(o.codigo.slice(0,4))}</span>${pt}</span>`.replace('<img','<img style="position:relative;z-index:1"');
  return`<span class="logo" style="background:${bg}">${esc((o.codigo||o.simbolo).replace(/^USD/,"").slice(0,4))}${pt}</span>`}
-function todos(){return S.d?[...S.d.colombia,...S.d.indices,...S.d.acciones,...S.d.divisas,...S.d.materias,...S.d.cripto]:[]}
+function todos(){return S.d?[...(S.d.skynet||[]),...S.d.colombia,...S.d.indices,...S.d.acciones,...S.d.divisas,...S.d.materias,...S.d.cripto]:[]}
 const buscarO=s=>todos().find(o=>o.simbolo===s);
-function preparar(j){for(const g of["colombia","indices","acciones","divisas","materias","cripto"])(j[g]||[]).forEach(o=>{o.grupo=g;const v=S.vivo[o.simbolo];if(v&&v.precio){o.precio=v.precio;o.cambio=v.cambio}});S.d=j}
+function preparar(j){for(const g of["skynet","colombia","indices","acciones","divisas","materias","cripto"])(j[g]||[]).forEach(o=>{o.grupo=g;const v=S.vivo[o.simbolo];if(v&&v.precio){o.precio=v.precio;o.cambio=v.cambio}});S.d=j}
 
 // ---------- vistas ----------
 function fila(o){const up=o.cambio>=0,on=S.lista.includes(o.simbolo);return`<div class="fila" data-s="${esc(o.simbolo)}"><div class="act">${logo(o)}<div style="min-width:0"><b>${esc(o.codigo||o.simbolo)}</b><small>${esc(o.nombre)}</small></div></div><div class="gr">${linea(o.serie,up,140,36,false)}</div><div class="pr"><b>${fmt(o)}</b><small class="${up?"sube":"baja"}">${pct(o.cambio)}</small></div><button class="estrella ${on?"on":""}" data-e="${esc(o.simbolo)}" aria-label="Seguir">${on?"★":"☆"}</button></div>`}
 function tabla(a,titulo,sub){return`${titulo?`<h2>${titulo}</h2>`:""}${sub?`<p class="sub">${sub}</p>`:""}<div class="cab-lista"><span>Activo</span><span>Gráfico</span><span>Precio · cambio</span><span></span></div><div class="lista">${a.map(fila).join("")}</div>`}
-function tarjetaInd(o){const up=o.cambio>=0;return`<div class="ind" data-s="${esc(o.simbolo)}"><div class="t">${esc(o.codigo||o.simbolo)} ${PAIS[o.simbolo]?`<span class="pais">${PAIS[o.simbolo]}</span>`:""}${o.grupo==="cripto"?'<span class="vivo" style="margin-left:auto"><i></i>vivo</span>':`<span class="estado ${abierto(o)?"ab":""}" style="margin-left:auto">${abierto(o)?"Abierto":"Cerrado"}</span>`}</div><div class="gr">${linea(o.serie,up,240,70)}</div><div class="p">${fmt(o)}</div><div class="c ${up?"sube":"baja"}">${pct(o.cambio)}</div></div>`}
+function tarjetaInd(o){const up=o.cambio>=0;return`<div class="ind" data-s="${esc(o.simbolo)}"><div class="t">${esc(o.codigo||o.simbolo)} ${PAIS[o.simbolo]?`<span class="pais">${PAIS[o.simbolo]}</span>`:""}${o.grupo==="cripto"||o.grupo==="skynet"?'<span class="vivo" style="margin-left:auto"><i></i>vivo</span>':`<span class="estado ${abierto(o)?"ab":""}" style="margin-left:auto">${abierto(o)?"Abierto":"Cerrado"}</span>`}</div><div class="gr">${linea(o.serie,up,240,70)}</div><div class="p">${fmt(o)}</div><div class="c ${up?"sube":"baja"}">${pct(o.cambio)}</div></div>`}
 function movimientos(){const a=[...S.d.acciones,...S.d.cripto,...S.d.colombia.filter(o=>o.unidad==="USD")].filter(o=>Number.isFinite(o.cambio));const s=[...a].sort((x,y)=>y.cambio-x.cambio);
  const chip=o=>`<button class="chip" data-s="${esc(o.simbolo)}">${esc(o.codigo)} <span class="${o.cambio>=0?"sube":"baja"}">${pct(o.cambio)}</span></button>`;
  return`<h2>Mayores movimientos</h2><p class="sub">Acciones y criptomonedas que más suben y más bajan hoy.</p><div class="chips">${s.slice(0,5).map(chip).join("")}</div><div class="chips" style="margin-top:10px">${s.slice(-5).reverse().map(chip).join("")}</div>`}
+function monedasSky(){const k=buscarO("SKC");return`<h2>Nuestras monedas</h2><p class="sub">Practique primero con el dinero de la casa: SGUSD de práctica y SkyNet Coin.</p><div class="carrusel">${k?tarjetaInd(k):""}<div class="ind sgind" data-irt="practica"><div class="t">SGUSD <span class="estado ab" style="margin-left:auto">Estable</span></div><div class="p" style="margin-top:34px">1,00 US$</div><div class="c" style="color:var(--ts)">Practique con 100.000 SGUSD →</div></div></div>`}
 function productos(){return`<h2>Productos SkyNet Genesis</h2><p class="sub">Los servicios propios del ecosistema SkyNet Genesis.</p><div class="productos">
  <a class="prod" href="https://sgusd.skynetgenesis.com/moneda/" target="_blank" rel="noopener"><div class="cab2"><img src="logo-skc.png" alt=""><div><b>SkyNet Coin (SKC)</b><br><small style="color:var(--ts)">Moneda digital en la red Polygon</small></div></div><p>Emisión fija de 50 millones, código público y verificado. Precio en vivo y billetera propia.</p><span style="color:var(--verde);font-weight:700">Ver SkyNet Coin →</span></a>
  <a class="prod" href="https://sgusd.skynetgenesis.com" target="_blank" rel="noopener"><div class="cab2"><img src="logo-sgusd.png" alt=""><div><b>Dólar SkyNet (SGUSD)</b><br><small style="color:var(--ts)">Billetera en dólares digitales</small></div></div><p>Envíe y reciba dólares digitales al instante, respaldados 1 a 1 y con bitácora sellada en Polygon.</p><span style="color:var(--verde);font-weight:700">Abrir la billetera →</span></a>
@@ -43,9 +45,9 @@ function pintar(){if(!S.d)return;const v=$("#vista"),t=S.tab,q=S.filtro.trim().t
  if(q){const r=todos().filter(o=>(o.nombre+" "+o.codigo+" "+o.simbolo).toLowerCase().includes(q));h=tabla(r,`Resultados para «${esc(S.filtro)}»`,r.length?"":"No encontramos activos con ese nombre.")}
  else if(t==="resumen"){const ind=[S.d.indices[0],S.d.indices[1],S.d.indices[2],buscarO("BTC"),buscarO("ETH"),buscarO("COP=X"),buscarO("GC=F"),buscarO("BZ=F")].filter(Boolean);
   const mi=S.lista.map(buscarO).filter(Boolean);
-  h=`${productos()}<h2>Mercados hoy</h2><p class="sub">Índices, dólar, materias primas y criptomonedas. Toque cualquiera para ver su gráfica.</p><div class="carrusel">${ind.map(tarjetaInd).join("")}</div>${movimientos()}<div class="grid2"><div>${tabla(mi.slice(0,8),"Mi lista de seguimiento",'Toque la estrella <b style="color:#f5b400">★</b> en cualquier activo para seguirlo.')}</div><div>${tabla(S.d.cripto.slice(0,8),'Criptomonedas <span class="vivo"><i></i>En vivo</span>',"Precio segundo a segundo.")}</div></div>`}
+  h=`${monedasSky()}${productos()}<h2>Mercados hoy</h2><p class="sub">Índices, dólar, materias primas y criptomonedas. Toque cualquiera para ver su gráfica.</p><div class="carrusel">${ind.map(tarjetaInd).join("")}</div>${movimientos()}<div class="grid2"><div>${tabla(mi.slice(0,8),"Mi lista de seguimiento",'Toque la estrella <b style="color:#f5b400">★</b> en cualquier activo para seguirlo.')}</div><div>${tabla(S.d.cripto.slice(0,8),'Criptomonedas <span class="vivo"><i></i>En vivo</span>',"Precio segundo a segundo.")}</div></div>`}
  else if(t==="lista"){const mi=S.lista.map(buscarO).filter(Boolean);h=mi.length?tabla(mi,"Mi lista de seguimiento","Se guarda en este navegador."):`<h2>Mi lista de seguimiento</h2><div class="vacia">Aún no sigue ningún activo. Toque la estrella ☆ junto a cualquier acción, índice o cripto.</div>`}
- else if(t==="skynet")h=productos();
+ else if(t==="skynet")h=monedasSky()+productos();
  else if(t==="practica")h=practica();
  else{const tit={acciones:"Acciones",cripto:'Criptomonedas <span class="vivo"><i></i>En vivo</span>',indices:"Índices bursátiles",divisas:"Divisas",materias:"Materias primas",colombia:"Colombia"}[t];
   const sub={acciones:"Las empresas más negociadas del mundo. Gráfico de los últimos 5 días.",cripto:"Precio segundo a segundo; gráfico de 7 días.",indices:"Las principales bolsas del mundo. Gráfico de los últimos 5 días.",divisas:"Tasas de cambio frente al dólar.",materias:"Oro, petróleo, café y más.",colombia:"Dólar, COLCAP y acciones colombianas que cotizan en Nueva York."}[t];
@@ -54,33 +56,59 @@ function pintar(){if(!S.d)return;const v=$("#vista"),t=S.tab,q=S.filtro.trim().t
 function cinta(){const a=[...S.d.indices.slice(0,3),buscarO("COP=X"),...S.d.cripto.slice(0,4),buscarO("GC=F"),buscarO("BZ=F"),...S.d.acciones.slice(0,5)].filter(Boolean);
  const it=a.map(o=>`<span data-c="${esc(o.simbolo)}">${esc(o.codigo)}<b>${fmt(o)}</b><em class="${o.cambio>=0?"sube":"baja"}" style="font-style:normal">${pct(o.cambio)}</em></span>`).join("");$("#cinta>div").innerHTML=it+it}
 
-// ---------- cuenta de práctica (dinero virtual) ----------
-const INI=100000;
-function pLeer(){try{const p=JSON.parse(localStorage.getItem("skm_practica")||"null");if(p&&Array.isArray(p.pos))return p}catch(e){}return{efectivo:INI,pos:[],hist:[],desde:Date.now()}}
-let P=pLeer();
-function pGuardar(){try{localStorage.setItem("skm_practica",JSON.stringify(P))}catch(e){}}
-const usd=x=>(x<0?"−":"")+"US$ "+num(Math.abs(x),2);
-function pVal(q){const o=buscarO(q.s);const p=o&&o.precio?o.precio:q.p0;const v=q.monto*(p/q.p0);return{o,p,v,g:v-q.monto,gp:(p/q.p0-1)*100}}
-function pTotales(){let inv=0,val=0;P.pos.forEach(q=>{const r=pVal(q);inv+=q.monto;val+=r.v});const tot=P.efectivo+val;return{inv,val,tot,g:tot-INI,gp:(tot/INI-1)*100,abierta:val-inv}}
-function practica(){const T=pTotales(),up=T.g>=0;
- const pos=P.pos.map(q=>{const r=pVal(q),o=r.o||{simbolo:q.s,codigo:q.s,nombre:q.s,grupo:""},s=r.g>=0;
-  return`<div class="pfila" data-s="${esc(q.s)}"><div class="act">${logo(o)}<div style="min-width:0"><b>${esc(o.codigo||q.s)}</b><small>${esc(o.nombre||"")}</small></div></div><div class="n"><small>Invertido</small>${usd(q.monto)}</div><div class="n"><small>Compra → ahora</small>${fmt(o,q.p0)} → ${fmt(o,r.p)}</div><div class="n"><small>Valor</small><b>${usd(r.v)}</b><span class="${s?"sube":"baja"}">${s?"+":""}${usd(r.g)} (${s?"+":""}${num(r.gp,2)}%)</span></div><button class="btn sec pcerrar" data-cerrar="${esc(q.id)}">Cerrar</button></div>`}).join("");
- const hist=P.hist.slice(-12).reverse().map(x=>{const o=buscarO(x.s)||{codigo:x.s},s=(x.g||0)>=0;return`<div class="hfila"><span>${new Date(x.t).toLocaleString("es-CO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span><b>${x.tipo==="compra"?"Compra":"Venta"} ${esc(o.codigo||x.s)}</b><span>${usd(x.monto)}</span><span class="${x.tipo==="venta"?(s?"sube":"baja"):""}">${x.tipo==="venta"?(s?"+":"")+usd(x.g):"—"}</span></div>`}).join("");
- return`<div class="pcab"><div><span class="pchip">Dinero virtual · sin riesgo</span><h2 style="margin-top:10px">Cuenta de práctica</h2><p class="sub">Aprenda a invertir con US$ 100.000 virtuales y precios reales del mercado. Nada de esto es dinero real.</p></div><button class="btn sec" id="preiniciar">Reiniciar</button></div>
- <div class="presumen"><div class="ptotal"><small>Valor de la cuenta</small><b>${usd(T.tot)}</b><span class="${up?"sube":"baja"}">${up?"▲":"▼"} ${up?"+":""}${usd(T.g)} (${up?"+":""}${num(T.gp,2)}%)</span></div><div><small>Disponible</small><b>${usd(P.efectivo)}</b></div><div><small>Invertido</small><b>${usd(T.inv)}</b></div><div><small>Ganancia abierta</small><b class="${T.abierta>=0?"sube":"baja"}">${T.abierta>=0?"+":""}${usd(T.abierta)}</b></div></div>
- <h2>Mi portafolio</h2>${pos?`<div class="lista">${pos}</div>`:`<div class="vacia">Aún no tiene inversiones. Abra cualquier acción, índice, materia prima o cripto y toque <b>Invertir</b>.</div>`}
- <div style="margin:22px 0 0"><button class="btn" data-irt="acciones">Buscar en qué invertir</button></div>
+// ---------- cuenta de práctica con SGUSD virtuales (cuenta SGUSD) ----------
+const BASE="https://sgusd.apps.skynetgenesis.com/api";
+let SES=(()=>{try{const s=JSON.parse(localStorage.getItem("skm_sesion")||"null");return s&&s.token&&s.exp>Date.now()?s:null}catch(e){return null}})();
+let P=null,pCargando=false,pError="";
+const sg=x=>(x<0?"−":"")+num(Math.abs(x),2)+" SGUSD";
+function sesGuardar(s){SES=s;try{s?localStorage.setItem("skm_sesion",JSON.stringify(s)):localStorage.removeItem("skm_sesion")}catch(e){}pintarCuenta()}
+async function api(ruta,cuerpo){const r=await fetch(BASE+ruta,{method:cuerpo?"POST":"GET",headers:Object.assign({"content-type":"application/json"},SES?{authorization:"Bearer "+SES.token}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined});
+ let j={};try{j=await r.json()}catch(e){}if(r.status===401&&SES&&ruta.startsWith("/practica")){sesGuardar(null);P=null;throw new Error("Su sesión venció. Entre de nuevo.")}if(!r.ok)throw new Error(j.error||"No se pudo completar. Intente de nuevo.");return j}
+function pintarCuenta(){const b=$("#bCuenta");if(!b)return;b.textContent=SES?(SES.nombre||"Mi cuenta").split(" ")[0]:"Entrar";b.classList.toggle("sec",!!SES)}
+async function pCargar(){if(!SES||pCargando)return;pCargando=true;try{P=await api("/practica");pError=""}catch(e){pError=e.message}finally{pCargando=false}if(S.tab==="practica")pintar()}
+function invitar(){return`<div class="pinv"><div><span class="pchip">Gratis · sin riesgo</span><h2 style="margin-top:10px">Aprenda a invertir con 100.000 SGUSD de práctica</h2><p class="sub">Cree su cuenta SkyNet (la misma del banco SGUSD) y practique con precios reales: SkyNet Coin, acciones, índices, oro, petróleo y criptomonedas. El saldo de práctica no es dinero real y no se puede enviar ni retirar.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-auth="crear">Crear cuenta gratis</button><button class="btn sec" data-auth="entrar">Ya tengo cuenta</button></div></div></div>`}
+function practica(){if(!SES)return invitar();if(!P){if(pError){const m=pError;pError="";return`<div class="vacia" style="margin-top:30px">${esc(m)}<br><br><button class="btn" data-irt="practica">Intentar de nuevo</button></div>`}pCargar();return`<p class="sub" style="padding:40px 0">Cargando su cuenta de práctica…</p>`}
+ const up=P.ganancia>=0,skc=buscarO("SKC");
+ const pos=P.pos.map(q=>{const o=buscarO(q.s)||{simbolo:q.s,codigo:q.codigo,nombre:q.nombre,grupo:q.grupo,unidad:q.unidad},s=q.g>=0;
+  return`<div class="pfila" data-s="${esc(q.s)}"><div class="act">${logo(o)}<div style="min-width:0"><b>${esc(q.codigo)}</b><small>${esc(q.nombre)}</small></div></div><div class="n"><small>Invertido</small>${sg(q.monto)}</div><div class="n"><small>Compra → ahora</small>${fmt(o,q.p0)} → ${fmt(o,q.p)}</div><div class="n"><small>Valor</small><b>${sg(q.valor)}</b><span class="${s?"sube":"baja"}">${s?"+":""}${sg(q.g)} (${s?"+":""}${num(q.gp,2)}%)</span></div><button class="btn sec pcerrar" data-cerrar="${esc(q.id)}">Cerrar</button></div>`}).join("");
+ const hist=P.hist.slice(0,12).map(x=>{const s=(x.g||0)>=0;return`<div class="hfila"><span>${new Date(x.t).toLocaleString("es-CO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span><b>${x.tipo==="compra"?"Compra":"Venta"} ${esc(x.codigo||x.s)}</b><span>${sg(x.monto)}</span><span class="${x.tipo==="venta"?(s?"sube":"baja"):""}">${x.tipo==="venta"?(s?"+":"")+sg(x.g):"—"}</span></div>`}).join("");
+ return`<div class="pcab"><div><span class="pchip">SGUSD de práctica · sin riesgo</span><h2 style="margin-top:10px">Cuenta de práctica de ${esc((SES.nombre||"").split(" ")[0])}</h2><p class="sub">1 SGUSD = 1 dólar. Este saldo es virtual: no es dinero real y no se puede enviar ni retirar.</p></div><div style="display:flex;gap:8px"><button class="btn sec" id="preiniciar">Reiniciar</button><button class="btn sec" id="psalir">Salir</button></div></div>
+ <div class="presumen"><div class="ptotal"><small>Valor de la cuenta</small><b>${sg(P.valor)}</b><span class="${up?"sube":"baja"}">${up?"▲":"▼"} ${up?"+":""}${sg(P.ganancia)} (${up?"+":""}${num(P.ganancia_pct,2)}%)</span></div><div><small>Disponible</small><b>${sg(P.efectivo)}</b></div><div><small>Invertido</small><b>${sg(P.invertido)}</b></div><div><small>Ganancia abierta</small><b class="${P.abierta>=0?"sube":"baja"}">${P.abierta>=0?"+":""}${sg(P.abierta)}</b></div></div>
+ ${skc?`<div class="pskc" data-s="SKC">${logo(skc)}<div style="flex:1;min-width:0"><b>Empiece con nuestra moneda: SkyNet Coin (SKC)</b><small>${fmt(skc)} · <span class="${skc.cambio>=0?"sube":"baja"}">${pct(skc.cambio)}</span></small></div><span class="btn">Invertir en SKC</span></div>`:""}
+ <h2>Mi portafolio</h2>${pos?`<div class="lista">${pos}</div>`:`<div class="vacia">Aún no tiene inversiones. Abra SkyNet Coin o cualquier acción, índice, materia prima o cripto y toque <b>Invertir</b>.</div>`}
+ <div style="margin:22px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-irt="skynet">Monedas SkyNet</button><button class="btn sec" data-irt="acciones">Acciones</button><button class="btn sec" data-irt="cripto">Cripto</button></div>
  ${hist?`<h2>Historial</h2><div class="lista">${hist}</div>`:""}
- <p class="aviso-leg" style="margin-top:22px">Simulador educativo. Los resultados con dinero virtual no garantizan resultados reales. No es asesoría ni oferta de inversión.</p>`}
-function pForm(o){return`<div class="pform" id="pform"><b>Invertir con dinero de práctica</b><small>Disponible: ${usd(P.efectivo)}${abierto(o)?"":" · Mercado cerrado: se usa el último precio"}</small>
- <div class="prapidos">${[100,1000,5000,10000].map(v=>`<button data-monto="${v}">US$ ${num(v,0)}</button>`).join("")}</div>
- <div class="pfila2"><span>US$</span><input id="pmonto" type="number" min="10" step="10" inputmode="decimal" placeholder="Cantidad"><button class="btn" id="pcomprar">Comprar</button></div></div>`}
-function pComprar(){const o=buscarO(detS),m=Math.round(parseFloat(($("#pmonto")||{}).value)*100)/100;if(!o||!o.precio)return aviso("Precio no disponible");
- if(!(m>=10))return aviso("El mínimo es US$ 10");if(m>P.efectivo+1e-9)return aviso("No tiene suficiente dinero de práctica");
- P.efectivo=Math.round((P.efectivo-m)*100)/100;P.pos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),s:o.simbolo,monto:m,p0:o.precio,t:Date.now()});P.hist.push({tipo:"compra",s:o.simbolo,monto:m,p:o.precio,t:Date.now()});pGuardar();
- aviso(`Compró ${usd(m)} de ${o.codigo} (práctica)`);cerrar();S.tab="practica";$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==="practica"));history.replaceState(null,"","#practica");pintar()}
-function pCerrar(id){const i=P.pos.findIndex(q=>q.id===id);if(i<0)return;const q=P.pos[i],r=pVal(q);P.efectivo=Math.round((P.efectivo+r.v)*100)/100;P.pos.splice(i,1);P.hist.push({tipo:"venta",s:q.s,monto:Math.round(r.v*100)/100,p:r.p,g:Math.round(r.g*100)/100,t:Date.now()});pGuardar();aviso(`Posición cerrada: ${r.g>=0?"+":""}${usd(r.g)}`);pintar()}
-setInterval(()=>{if(S.tab==="practica"&&!S.filtro&&!$("#velo").classList.contains("on"))pintar()},3000);
+ <p class="aviso-leg" style="margin-top:22px">Simulador educativo con SGUSD de práctica. Los resultados virtuales no garantizan resultados reales. No es asesoría ni oferta de inversión.</p>`}
+function pForm(o){if(!SES)return`<div class="pform"><b>Practique con 100.000 SGUSD de práctica</b><small>Cree su cuenta SkyNet gratis o entre con la suya.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-auth="crear">Crear cuenta</button><button class="btn sec" data-auth="entrar">Entrar</button></div></div>`;
+ return`<div class="pform" id="pform"><b>Invertir con SGUSD de práctica</b><small>Disponible: ${P?sg(P.efectivo):"…"}${abierto(o)?"":" · Mercado cerrado: se usa el último precio"}</small>
+ <div class="prapidos">${[100,1000,5000,10000].map(v=>`<button data-monto="${v}">${num(v,0)} SGUSD</button>`).join("")}</div>
+ <div class="pfila2"><input id="pmonto" type="number" min="10" step="10" inputmode="decimal" placeholder="Cantidad en SGUSD"><button class="btn" id="pcomprar">Comprar</button></div></div>`}
+async function pComprar(){const o=buscarO(detS),m=parseFloat(($("#pmonto")||{}).value);if(!(m>=10))return aviso("El mínimo es 10 SGUSD");const b=$("#pcomprar");b.disabled=true;
+ try{P=await api("/practica/comprar",{s:o.simbolo,monto:m});aviso(`Compró ${sg(m)} de ${o.codigo} (práctica)`);cerrar();irA("practica")}catch(e){aviso(e.message)}finally{if(b.isConnected)b.disabled=false}}
+async function pCerrar(id){try{const ant=P&&P.pos.find(q=>q.id===id);P=await api("/practica/cerrar",{id});const h=P.hist[0];aviso(`Inversión cerrada: ${h&&h.g>=0?"+":""}${sg(h?h.g:0)}`);pintar()}catch(e){aviso(e.message)}}
+function irA(t){S.tab=t;S.filtro="";const q=$("#q");if(q)q.value="";$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));history.replaceState(null,"","#"+t);pintar();window.scrollTo({top:0,behavior:"smooth"})}
+setInterval(()=>{if(S.tab==="practica"&&SES&&!S.filtro&&!$("#velo").classList.contains("on")&&!$("#velo2").classList.contains("on"))pCargar()},20000);
+// ---------- entrar / crear cuenta (cuenta SGUSD) ----------
+function modalCuenta(modo){const m=$("#cta");const c=modo==="crear";
+ m.innerHTML=`<div class="top"><b style="font-size:20px">${c?"Crear cuenta SkyNet":"Entrar a su cuenta"}</b><button class="x" id="ctaX" aria-label="Cerrar">✕</button></div>
+ <p class="sub" style="margin:6px 0 14px">${c?"Es la misma cuenta del banco SGUSD: con ella practica en Mercados y usa su billetera.":"Use el correo y la contraseña de su cuenta SGUSD."}</p>
+ <form id="ctaF" class="ctaf">${c?`<label>Nombre completo<input name="nombre" autocomplete="name" required minlength="3"></label>`:""}
+ <label>Correo<input name="email" type="email" autocomplete="email" required></label>
+ ${c?`<label>Celular<input name="celular" inputmode="tel" autocomplete="tel" required placeholder="Ej. 3001234567"></label><label>País<select name="pais" required>${["Colombia","Venezuela","Ecuador","Perú","México","Panamá","Estados Unidos","España","Otro"].map(p=>`<option>${p}</option>`).join("")}</select></label>`:""}
+ <label>Contraseña<input name="clave" type="password" autocomplete="${c?"new-password":"current-password"}" required ${c?'minlength="10"':""}></label>
+ ${c?`<label>PIN de 6 números <small>(para confirmar envíos en su billetera)</small><input name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" required></label>
+ <label class="chk"><input type="checkbox" name="acepta" required> Acepto los <a href="https://sgusd.skynetgenesis.com/#terminos" target="_blank" rel="noopener">términos y el tratamiento de datos</a></label>`:""}
+ <button class="btn" type="submit" id="ctaB">${c?"Crear cuenta":"Entrar"}</button></form>
+ <p class="sub" style="margin-top:14px;text-align:center">${c?'¿Ya tiene cuenta? <a href="#" data-auth="entrar">Entrar</a>':'¿No tiene cuenta? <a href="#" data-auth="crear">Crear una gratis</a>'}</p>`;
+ m.dataset.modo=modo;$("#velo2").classList.add("on");document.body.style.overflow="hidden";setTimeout(()=>{const i=m.querySelector("input");i&&i.focus()},50)}
+function cerrarCuenta(){$("#velo2").classList.remove("on");if(!$("#velo").classList.contains("on"))document.body.style.overflow=""}
+async function enviarCuenta(f){const d=Object.fromEntries(new FormData(f)),modo=$("#cta").dataset.modo,b=$("#ctaB");b.disabled=true;b.textContent="Un momento…";
+ try{if(modo==="crear"){await api("/registro",{nombre:d.nombre,email:d.email,celular:d.celular,pais:d.pais,clave:d.clave,pin:d.pin,acepta:!!d.acepta})}
+  const r=await api("/login",{email:d.email,clave:d.clave});sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});
+  cerrarCuenta();aviso(modo==="crear"?"¡Cuenta creada! Tiene 100.000 SGUSD de práctica":"Bienvenido");P=null;
+  if($("#velo").classList.contains("on")&&detS){await pCargar();const o=buscarO(detS);if(o)$("#pzona").innerHTML=pForm(o)}else irA("practica")}
+ catch(e){aviso(e.message);b.disabled=false;b.textContent=modo==="crear"?"Crear cuenta":"Entrar"}}
 
 // ---------- detalle con gráfica grande ----------
 let detS=null,detR="1mo";
@@ -125,17 +153,23 @@ async function cargar(primera){try{const j=await (await fetch(API)).json();if(!j
 document.addEventListener("click",e=>{const est=e.target.closest("[data-e]");if(est){e.stopPropagation();const s=est.dataset.e,i=S.lista.indexOf(s);if(i>=0){S.lista.splice(i,1);aviso("Quitado de su lista")}else{S.lista.push(s);aviso("Agregado a su lista")}guardar();pintar();return}
  const t=e.target.closest("#tabs button");if(t){S.tab=t.dataset.t;S.filtro="";$("#q").value="";$$("#tabs button").forEach(b=>b.classList.toggle("on",b===t));history.replaceState(null,"","#"+S.tab);pintar();window.scrollTo({top:0,behavior:"smooth"});return}
  if(e.target.id==="cerrar"||e.target.id==="velo")return cerrar();
- if(e.target.id==="pinvertir"){const o=buscarO(detS);if(o){$("#pzona").innerHTML=pForm(o);setTimeout(()=>{const i=$("#pmonto");i&&i.focus()},50)}return}
+ if(e.target.id==="pinvertir"){const o=buscarO(detS);if(o){$("#pzona").innerHTML=pForm(o);if(SES&&!P)pCargar().then(()=>{const z=$("#pzona");if(z&&z.querySelector("#pform"))z.innerHTML=pForm(o)});setTimeout(()=>{const i=$("#pmonto");i&&i.focus()},80)}return}
  const mr=e.target.closest("[data-monto]");if(mr){$("#pmonto").value=mr.dataset.monto;return}
  if(e.target.id==="pcomprar")return pComprar();
  const pc=e.target.closest("[data-cerrar]");if(pc){e.stopPropagation();return pCerrar(pc.dataset.cerrar)}
- if(e.target.id==="preiniciar"){const b=e.target;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Toque otra vez";b.classList.remove("sec");setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="Reiniciar";b.classList.add("sec")}},4000);return}P={efectivo:INI,pos:[],hist:[],desde:Date.now()};pGuardar();aviso("Cuenta de práctica reiniciada");pintar();return}
- const ir=e.target.closest("[data-irt]");if(ir){const b=$(`#tabs [data-t="${ir.dataset.irt}"]`);b&&b.click();return}
+ const au=e.target.closest("[data-auth]");if(au){e.preventDefault();return modalCuenta(au.dataset.auth)}
+ if(e.target.id==="bCuenta"){if(SES)irA("practica");else modalCuenta("entrar");return}
+ if(e.target.id==="ctaX"||e.target.id==="velo2")return cerrarCuenta();
+ if(e.target.id==="psalir"){sesGuardar(null);P=null;aviso("Sesión cerrada");pintar();return}
+ if(e.target.id==="preiniciar"){const b=e.target;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Toque otra vez";b.classList.remove("sec");setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="Reiniciar";b.classList.add("sec")}},4000);return}api("/practica/reiniciar",{}).then(r=>{P=r;aviso("Cuenta de práctica reiniciada");pintar()}).catch(x=>aviso(x.message));return}
+ const ir=e.target.closest("[data-irt]");if(ir){irA(ir.dataset.irt);return}
 
  const r=e.target.closest("#rangos button");if(r){detR=r.dataset.r;$$("#rangos button").forEach(b=>b.classList.toggle("on",b===r));$("#graf").innerHTML='<p class="sub" style="padding-top:110px;text-align:center">Cargando gráfica…</p>';cargarGraf();return}
  if(e.target.id==="seguir"){const s=detS,i=S.lista.indexOf(s);if(i>=0)S.lista.splice(i,1);else S.lista.push(s);guardar();const on=S.lista.includes(s);e.target.textContent=on?"★ En mi lista":"☆ Agregar a mi lista";e.target.classList.toggle("sec",on);pintar();return}
- const f=e.target.closest("[data-s]");if(f&&!e.target.closest("#det"))abrir(f.dataset.s)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
+ const f=e.target.closest("[data-s]");if(f&&!e.target.closest("#det")&&!e.target.closest("#cta"))abrir(f.dataset.s)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){cerrarCuenta();cerrar()}});
+document.addEventListener("submit",e=>{if(e.target.id==="ctaF"){e.preventDefault();enviarCuenta(e.target)}});
+pintarCuenta();
 $("#q").addEventListener("input",e=>{S.filtro=e.target.value;pintar()});
 const h=location.hash.slice(1);if(h&&$(`#tabs [data-t="${h}"]`)){S.tab=h;$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===h))}
 cargar(true).then(conectar);setInterval(()=>cargar(false),60000);
