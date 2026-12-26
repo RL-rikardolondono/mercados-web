@@ -1,11 +1,11 @@
 // SkyNet Mercados · plataforma informativa de mercados (SkyNet Genesis)
 (function(){
 const API="https://sgusd.apps.skynetgenesis.com/api/mercados";
-const WS_CR={BTC:"btcusdt",ETH:"ethusdt",SOL:"solusdt",XRP:"xrpusdt",BNB:"bnbusdt",ADA:"adausdt",DOGE:"dogeusdt",POL:"polusdt"};
+const WS_CR={BTC:"btcusdt",ETH:"ethusdt",SOL:"solusdt",XRP:"xrpusdt",BNB:"bnbusdt",ADA:"adausdt",DOGE:"dogeusdt",POL:"polusdt",AVAX:"avaxusdt",LINK:"linkusdt",DOT:"dotusdt",TRX:"trxusdt",LTC:"ltcusdt",SHIB:"shibusdt",TON:"tonusdt",XLM:"xlmusdt",BCH:"bchusdt",NEAR:"nearusdt",SUI:"suiusdt"};
 const KL="https://data-api.binance.vision/api/v3/klines?symbol=";
 const SKC_API="https://sgusd.apps.skynetgenesis.com/api/transparencia";
 const PAIS={"^GSPC":"EE. UU.","^NDX":"EE. UU.","^DJI":"EE. UU.","^GDAXI":"ALEMANIA","^FTSE":"R. UNIDO","^N225":"JAPÓN","^BVSP":"BRASIL","ICOLCAP.CL":"COLOMBIA"};
-const COLOR={materias:"#b7791f",divisas:"#2563eb",indices:"#111827",colombia:"#0e9f6e"};
+const COLOR={futuros:"#7c3aed",etf:"#0f766e",materias:"#b7791f",divisas:"#2563eb",indices:"#111827",colombia:"#0e9f6e"};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S={d:null,grupo:{},vivo:{},tab:"resumen",lista:leer(),filtro:""};
@@ -23,11 +23,11 @@ function linea(s,up,w=200,h=60,area=true){if(!s||s.length<2)return"";const mn=Ma
 function logo(o){const bg=COLOR[o.grupo]||"#374151",pt=`<span class="pt" style="background:${abierto(o)?"#13c636":"#e0362c"}"></span>`;
  if(o.simbolo==="SKC")return`<span class="logo"><img src="logo-skc.png" alt="">${pt}</span>`;
  if(o.icono)return`<span class="logo"><img src="${esc(o.icono)}" alt="" loading="lazy">${pt}</span>`;
- if(o.grupo==="acciones"||["EC","CIB","AVAL"].includes(o.simbolo))return`<span class="logo" style="background:${bg}"><img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(o.simbolo)}.png" alt="" loading="lazy" onerror="this.remove()"><span style="position:absolute">${esc(o.codigo.slice(0,4))}</span>${pt}</span>`.replace('<img','<img style="position:relative;z-index:1"');
+ if(o.grupo==="acciones"||o.grupo==="etf"||["EC","CIB","AVAL"].includes(o.simbolo))return`<span class="logo" style="background:${bg}"><img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(o.simbolo)}.png" alt="" loading="lazy" onerror="this.remove()"><span style="position:absolute">${esc(o.codigo.slice(0,4))}</span>${pt}</span>`.replace('<img','<img style="position:relative;z-index:1"');
  return`<span class="logo" style="background:${bg}">${esc((o.codigo||o.simbolo).replace(/^USD/,"").slice(0,4))}${pt}</span>`}
-function todos(){return S.d?[...(S.d.skynet||[]),...S.d.colombia,...S.d.indices,...S.d.acciones,...S.d.divisas,...S.d.materias,...S.d.cripto]:[]}
+function todos(){return S.d?[...(S.d.skynet||[]),...S.d.colombia,...S.d.indices,...S.d.acciones,...(S.d.etf||[]),...(S.d.futuros||[]),...S.d.divisas,...S.d.materias,...S.d.cripto]:[]}
 const buscarO=s=>todos().find(o=>o.simbolo===s);
-function preparar(j){for(const g of["skynet","colombia","indices","acciones","divisas","materias","cripto"])(j[g]||[]).forEach(o=>{o.grupo=g;const v=S.vivo[o.simbolo];if(v&&v.precio){o.precio=v.precio;o.cambio=v.cambio}});S.d=j}
+function preparar(j){for(const g of["skynet","colombia","indices","acciones","etf","futuros","divisas","materias","cripto"])(j[g]||[]).forEach(o=>{o.grupo=g;const v=S.vivo[o.simbolo];if(v&&v.precio){o.precio=v.precio;o.cambio=v.cambio}});S.d=j}
 
 // ---------- vistas ----------
 function fila(o){const up=o.cambio>=0,on=S.lista.includes(o.simbolo);return`<div class="fila" data-s="${esc(o.simbolo)}"><div class="act">${logo(o)}<div style="min-width:0"><b>${esc(o.codigo||o.simbolo)}</b><small>${esc(o.nombre)}</small></div></div><div class="gr">${linea(o.serie,up,140,36,false)}</div><div class="pr"><b>${fmt(o)}</b><small class="${up?"sube":"baja"}">${pct(o.cambio)}</small></div><button class="estrella ${on?"on":""}" data-e="${esc(o.simbolo)}" aria-label="Seguir">${on?"★":"☆"}</button></div>`}
@@ -49,8 +49,8 @@ function pintar(){if(!S.d)return;const v=$("#vista"),t=S.tab,q=S.filtro.trim().t
  else if(t==="lista"){const mi=S.lista.map(buscarO).filter(Boolean);h=mi.length?tabla(mi,"Mi lista de seguimiento","Se guarda en este navegador."):`<h2>Mi lista de seguimiento</h2><div class="vacia">Aún no sigue ningún activo. Toque la estrella ☆ junto a cualquier acción, índice o cripto.</div>`}
  else if(t==="skynet")h=monedasSky()+productos();
  else if(t==="practica")h=practica();
- else{const tit={acciones:"Acciones",cripto:'Criptomonedas <span class="vivo"><i></i>En vivo</span>',indices:"Índices bursátiles",divisas:"Divisas",materias:"Materias primas",colombia:"Colombia"}[t];
-  const sub={acciones:"Las empresas más negociadas del mundo. Gráfico de los últimos 5 días.",cripto:"Precio segundo a segundo; gráfico de 7 días.",indices:"Las principales bolsas del mundo. Gráfico de los últimos 5 días.",divisas:"Tasas de cambio frente al dólar.",materias:"Oro, petróleo, café y más.",colombia:"Dólar, COLCAP y acciones colombianas que cotizan en Nueva York."}[t];
+ else{const tit={etf:"Fondos cotizados (ETF)",futuros:"Futuros",acciones:"Acciones",cripto:'Criptomonedas <span class="vivo"><i></i>En vivo</span>',indices:"Índices bursátiles",divisas:"Divisas",materias:"Materias primas",colombia:"Colombia"}[t];
+  const sub={etf:"Fondos que replican índices, sectores, oro, petróleo o bonos. Gráfico de los últimos 5 días.",futuros:"Contratos de futuros de índices, petróleo, gasolina, metales, bonos y divisas.",acciones:"Las empresas más negociadas del mundo. Gráfico de los últimos 5 días.",cripto:"Precio segundo a segundo; gráfico de 7 días.",indices:"Las principales bolsas del mundo. Gráfico de los últimos 5 días.",divisas:"Tasas de cambio frente al dólar.",materias:"Oro, petróleo, café y más.",colombia:"Dólar, COLCAP y acciones colombianas que cotizan en Nueva York."}[t];
   h=(t==="indices"?`<div class="carrusel" style="margin-top:24px">${S.d.indices.map(tarjetaInd).join("")}</div>`:"")+tabla(S.d[t]||[],tit,sub)}
  v.innerHTML=h;cinta()}
 function cinta(){const a=[...S.d.indices.slice(0,3),buscarO("COP=X"),...S.d.cripto.slice(0,4),buscarO("GC=F"),buscarO("BZ=F"),...S.d.acciones.slice(0,5)].filter(Boolean);
@@ -117,7 +117,7 @@ function abrir(sim){const o=buscarO(sim);if(!o)return;detS=sim;detR=o.grupo==="c
  <div class="precio" id="dp">${fmt(o)}</div><div id="dc" class="${o.cambio>=0?"sube":"baja"}" style="font-weight:700">${pct(o.cambio)} ${o.grupo==="cripto"?'<span class="vivo" style="margin-left:8px"><i></i>En vivo</span>':`<span class="estado ${abierto(o)?"ab":""}" style="margin-left:8px">${abierto(o)?"Mercado abierto":"Mercado cerrado"}</span>`}</div>
  <div class="rangos" id="rangos">${[["1d","1D"],["5d","1S"],["1mo","1M"],["6mo","6M"],["1y","1A"],["5y","5A"]].map(r=>`<button data-r="${r[0]}" class="${r[0]===detR?"on":""}">${r[1]}</button>`).join("")}</div>
  <div id="graf"><p class="sub" style="padding-top:110px;text-align:center">Cargando gráfica…</p></div>
- <div class="datos">${o.max52?`<div><small>${o.grupo==="cripto"?"Máximo histórico":"Máximo 52 semanas"}</small><b>${fmt(o,o.max52)}</b></div>`:""}${o.min52?`<div><small>Mínimo 52 semanas</small><b>${fmt(o,o.min52)}</b></div>`:""}${o.capitalizacion?`<div><small>Capitalización</small><b>US$ ${num(o.capitalizacion/1e9,1)} mil millones</b></div>`:""}<div><small>Tipo</small><b>${{acciones:"Acción",cripto:"Criptomoneda",indices:"Índice",divisas:"Divisa",materias:"Materia prima",colombia:"Colombia"}[o.grupo]}</b></div></div>
+ <div class="datos">${o.max52?`<div><small>${o.grupo==="cripto"?"Máximo histórico":"Máximo 52 semanas"}</small><b>${fmt(o,o.max52)}</b></div>`:""}${o.min52?`<div><small>Mínimo 52 semanas</small><b>${fmt(o,o.min52)}</b></div>`:""}${o.capitalizacion?`<div><small>Capitalización</small><b>US$ ${num(o.capitalizacion/1e9,1)} mil millones</b></div>`:""}<div><small>Tipo</small><b>${{acciones:"Acción",etf:"Fondo (ETF)",futuros:"Futuro",skynet:"Moneda SkyNet",cripto:"Criptomoneda",indices:"Índice",divisas:"Divisa",materias:"Materia prima",colombia:"Colombia"}[o.grupo]}</b></div></div>
  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="pinvertir">Invertir (práctica)</button><button class="btn sec" id="seguir">${on?"★ En mi lista":"☆ Agregar a mi lista"}</button></div><div id="pzona"></div>
  <p class="aviso-leg">Información de referencia con posible retraso. No es asesoría ni oferta de inversión.</p>`;
  $("#velo").classList.add("on");document.body.style.overflow="hidden";cargarGraf()}
