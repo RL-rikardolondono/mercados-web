@@ -84,6 +84,17 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;z-index:80}
 @media(max-width:860px){.grid2{grid-template-columns:1fr}.buscar{display:none}.fila,.cab-lista{grid-template-columns:minmax(0,1.4fr) 70px minmax(0,1fr) 30px}}
 @media(max-width:480px){.fila svg{height:30px}.ind{flex-basis:220px}}
+.pcab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pchip{display:inline-block;background:var(--suave);color:var(--verde);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:6px 12px;margin-top:26px}
+.presumen{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px;margin:18px 0 6px}.presumen>div{background:var(--fondo2);border-radius:18px;padding:16px}.presumen small{display:block;color:var(--ts);font-weight:600}.presumen b{font-size:20px;font-variant-numeric:tabular-nums}
+.ptotal{background:#14171c!important;color:#fff}.ptotal small{color:#aeb4bd!important}.ptotal b{display:block;font-size:30px!important}.ptotal span{font-weight:700}.ptotal .sube{color:#3ee26a}.ptotal .baja{color:#ff7a70}
+.pfila{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1.3fr 1.3fr auto;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--linea);cursor:pointer}
+.pfila .n{font-variant-numeric:tabular-nums;font-size:14px}.pfila .n small{display:block;color:var(--ts);font-size:12px}.pfila .n span{display:block;font-weight:700;font-size:13px}.pcerrar{padding:8px 16px}
+.hfila{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 1fr;gap:10px;padding:11px 4px;border-bottom:1px solid var(--linea);font-size:14px;font-variant-numeric:tabular-nums}.hfila span:first-child{color:var(--ts)}
+.pform{margin-top:16px;background:var(--fondo2);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}.pform small{color:var(--ts)}
+.prapidos{display:flex;gap:8px;flex-wrap:wrap}.prapidos button{border:1px solid var(--linea);background:#fff;border-radius:20px;padding:7px 14px;font-weight:700}
+.pfila2{display:flex;gap:8px;align-items:center}.pfila2 span{font-weight:700}.pfila2 input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:14px;padding:11px 14px;font:600 17px inherit;font-family:inherit}
+@media(max-width:860px){.presumen{grid-template-columns:1fr 1fr 1fr;gap:8px}.presumen>div{padding:12px}.presumen b{font-size:14px}.ptotal{grid-column:1/-1}.pfila{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.pfila .n:nth-child(2),.pfila .n:nth-child(3){display:none}.pfila .n:nth-child(4){grid-column:1}.pcerrar{grid-row:1;grid-column:2}.hfila{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -94,7 +105,7 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
  <a class="btn sec" href="https://sgusd.skynetgenesis.com" target="_blank" rel="noopener">Banco SGUSD</a>
 </div>
 <div class="env"><nav class="tabs" id="tabs">
- <button data-t="skynet">SkyNet</button><button data-t="resumen" class="on">Resumen</button><button data-t="acciones">Acciones</button><button data-t="cripto">Cripto</button><button data-t="indices">Índices</button><button data-t="divisas">Divisas</button><button data-t="materias">Materias primas</button><button data-t="colombia">Colombia</button><button data-t="lista">Mi lista</button>
+ <button data-t="skynet">SkyNet</button><button data-t="practica">Práctica</button><button data-t="resumen" class="on">Resumen</button><button data-t="acciones">Acciones</button><button data-t="cripto">Cripto</button><button data-t="indices">Índices</button><button data-t="divisas">Divisas</button><button data-t="materias">Materias primas</button><button data-t="colombia">Colombia</button><button data-t="lista">Mi lista</button>
 </nav></div>
 <div class="cinta" id="cinta"><div></div></div>
 </header>
@@ -107,6 +118,6 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
 </footer>
 
 <div class="velo" id="velo"><div class="det" id="det"></div></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

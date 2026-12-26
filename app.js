@@ -46,12 +46,41 @@ function pintar(){if(!S.d)return;const v=$("#vista"),t=S.tab,q=S.filtro.trim().t
   h=`${productos()}<h2>Mercados hoy</h2><p class="sub">Índices, dólar, materias primas y criptomonedas. Toque cualquiera para ver su gráfica.</p><div class="carrusel">${ind.map(tarjetaInd).join("")}</div>${movimientos()}<div class="grid2"><div>${tabla(mi.slice(0,8),"Mi lista de seguimiento",'Toque la estrella <b style="color:#f5b400">★</b> en cualquier activo para seguirlo.')}</div><div>${tabla(S.d.cripto.slice(0,8),'Criptomonedas <span class="vivo"><i></i>En vivo</span>',"Precio segundo a segundo.")}</div></div>`}
  else if(t==="lista"){const mi=S.lista.map(buscarO).filter(Boolean);h=mi.length?tabla(mi,"Mi lista de seguimiento","Se guarda en este navegador."):`<h2>Mi lista de seguimiento</h2><div class="vacia">Aún no sigue ningún activo. Toque la estrella ☆ junto a cualquier acción, índice o cripto.</div>`}
  else if(t==="skynet")h=productos();
+ else if(t==="practica")h=practica();
  else{const tit={acciones:"Acciones",cripto:'Criptomonedas <span class="vivo"><i></i>En vivo</span>',indices:"Índices bursátiles",divisas:"Divisas",materias:"Materias primas",colombia:"Colombia"}[t];
   const sub={acciones:"Las empresas más negociadas del mundo. Gráfico de los últimos 5 días.",cripto:"Precio segundo a segundo; gráfico de 7 días.",indices:"Las principales bolsas del mundo. Gráfico de los últimos 5 días.",divisas:"Tasas de cambio frente al dólar.",materias:"Oro, petróleo, café y más.",colombia:"Dólar, COLCAP y acciones colombianas que cotizan en Nueva York."}[t];
   h=(t==="indices"?`<div class="carrusel" style="margin-top:24px">${S.d.indices.map(tarjetaInd).join("")}</div>`:"")+tabla(S.d[t]||[],tit,sub)}
  v.innerHTML=h;cinta()}
 function cinta(){const a=[...S.d.indices.slice(0,3),buscarO("COP=X"),...S.d.cripto.slice(0,4),buscarO("GC=F"),buscarO("BZ=F"),...S.d.acciones.slice(0,5)].filter(Boolean);
  const it=a.map(o=>`<span data-c="${esc(o.simbolo)}">${esc(o.codigo)}<b>${fmt(o)}</b><em class="${o.cambio>=0?"sube":"baja"}" style="font-style:normal">${pct(o.cambio)}</em></span>`).join("");$("#cinta>div").innerHTML=it+it}
+
+// ---------- cuenta de práctica (dinero virtual) ----------
+const INI=100000;
+function pLeer(){try{const p=JSON.parse(localStorage.getItem("skm_practica")||"null");if(p&&Array.isArray(p.pos))return p}catch(e){}return{efectivo:INI,pos:[],hist:[],desde:Date.now()}}
+let P=pLeer();
+function pGuardar(){try{localStorage.setItem("skm_practica",JSON.stringify(P))}catch(e){}}
+const usd=x=>(x<0?"−":"")+"US$ "+num(Math.abs(x),2);
+function pVal(q){const o=buscarO(q.s);const p=o&&o.precio?o.precio:q.p0;const v=q.monto*(p/q.p0);return{o,p,v,g:v-q.monto,gp:(p/q.p0-1)*100}}
+function pTotales(){let inv=0,val=0;P.pos.forEach(q=>{const r=pVal(q);inv+=q.monto;val+=r.v});const tot=P.efectivo+val;return{inv,val,tot,g:tot-INI,gp:(tot/INI-1)*100,abierta:val-inv}}
+function practica(){const T=pTotales(),up=T.g>=0;
+ const pos=P.pos.map(q=>{const r=pVal(q),o=r.o||{simbolo:q.s,codigo:q.s,nombre:q.s,grupo:""},s=r.g>=0;
+  return`<div class="pfila" data-s="${esc(q.s)}"><div class="act">${logo(o)}<div style="min-width:0"><b>${esc(o.codigo||q.s)}</b><small>${esc(o.nombre||"")}</small></div></div><div class="n"><small>Invertido</small>${usd(q.monto)}</div><div class="n"><small>Compra → ahora</small>${fmt(o,q.p0)} → ${fmt(o,r.p)}</div><div class="n"><small>Valor</small><b>${usd(r.v)}</b><span class="${s?"sube":"baja"}">${s?"+":""}${usd(r.g)} (${s?"+":""}${num(r.gp,2)}%)</span></div><button class="btn sec pcerrar" data-cerrar="${esc(q.id)}">Cerrar</button></div>`}).join("");
+ const hist=P.hist.slice(-12).reverse().map(x=>{const o=buscarO(x.s)||{codigo:x.s},s=(x.g||0)>=0;return`<div class="hfila"><span>${new Date(x.t).toLocaleString("es-CO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span><b>${x.tipo==="compra"?"Compra":"Venta"} ${esc(o.codigo||x.s)}</b><span>${usd(x.monto)}</span><span class="${x.tipo==="venta"?(s?"sube":"baja"):""}">${x.tipo==="venta"?(s?"+":"")+usd(x.g):"—"}</span></div>`}).join("");
+ return`<div class="pcab"><div><span class="pchip">Dinero virtual · sin riesgo</span><h2 style="margin-top:10px">Cuenta de práctica</h2><p class="sub">Aprenda a invertir con US$ 100.000 virtuales y precios reales del mercado. Nada de esto es dinero real.</p></div><button class="btn sec" id="preiniciar">Reiniciar</button></div>
+ <div class="presumen"><div class="ptotal"><small>Valor de la cuenta</small><b>${usd(T.tot)}</b><span class="${up?"sube":"baja"}">${up?"▲":"▼"} ${up?"+":""}${usd(T.g)} (${up?"+":""}${num(T.gp,2)}%)</span></div><div><small>Disponible</small><b>${usd(P.efectivo)}</b></div><div><small>Invertido</small><b>${usd(T.inv)}</b></div><div><small>Ganancia abierta</small><b class="${T.abierta>=0?"sube":"baja"}">${T.abierta>=0?"+":""}${usd(T.abierta)}</b></div></div>
+ <h2>Mi portafolio</h2>${pos?`<div class="lista">${pos}</div>`:`<div class="vacia">Aún no tiene inversiones. Abra cualquier acción, índice, materia prima o cripto y toque <b>Invertir</b>.</div>`}
+ <div style="margin:22px 0 0"><button class="btn" data-irt="acciones">Buscar en qué invertir</button></div>
+ ${hist?`<h2>Historial</h2><div class="lista">${hist}</div>`:""}
+ <p class="aviso-leg" style="margin-top:22px">Simulador educativo. Los resultados con dinero virtual no garantizan resultados reales. No es asesoría ni oferta de inversión.</p>`}
+function pForm(o){return`<div class="pform" id="pform"><b>Invertir con dinero de práctica</b><small>Disponible: ${usd(P.efectivo)}${abierto(o)?"":" · Mercado cerrado: se usa el último precio"}</small>
+ <div class="prapidos">${[100,1000,5000,10000].map(v=>`<button data-monto="${v}">US$ ${num(v,0)}</button>`).join("")}</div>
+ <div class="pfila2"><span>US$</span><input id="pmonto" type="number" min="10" step="10" inputmode="decimal" placeholder="Cantidad"><button class="btn" id="pcomprar">Comprar</button></div></div>`}
+function pComprar(){const o=buscarO(detS),m=Math.round(parseFloat(($("#pmonto")||{}).value)*100)/100;if(!o||!o.precio)return aviso("Precio no disponible");
+ if(!(m>=10))return aviso("El mínimo es US$ 10");if(m>P.efectivo+1e-9)return aviso("No tiene suficiente dinero de práctica");
+ P.efectivo=Math.round((P.efectivo-m)*100)/100;P.pos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),s:o.simbolo,monto:m,p0:o.precio,t:Date.now()});P.hist.push({tipo:"compra",s:o.simbolo,monto:m,p:o.precio,t:Date.now()});pGuardar();
+ aviso(`Compró ${usd(m)} de ${o.codigo} (práctica)`);cerrar();S.tab="practica";$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==="practica"));history.replaceState(null,"","#practica");pintar()}
+function pCerrar(id){const i=P.pos.findIndex(q=>q.id===id);if(i<0)return;const q=P.pos[i],r=pVal(q);P.efectivo=Math.round((P.efectivo+r.v)*100)/100;P.pos.splice(i,1);P.hist.push({tipo:"venta",s:q.s,monto:Math.round(r.v*100)/100,p:r.p,g:Math.round(r.g*100)/100,t:Date.now()});pGuardar();aviso(`Posición cerrada: ${r.g>=0?"+":""}${usd(r.g)}`);pintar()}
+setInterval(()=>{if(S.tab==="practica"&&!S.filtro&&!$("#velo").classList.contains("on"))pintar()},3000);
 
 // ---------- detalle con gráfica grande ----------
 let detS=null,detR="1mo";
@@ -61,7 +90,7 @@ function abrir(sim){const o=buscarO(sim);if(!o)return;detS=sim;detR=o.grupo==="c
  <div class="rangos" id="rangos">${[["1d","1D"],["5d","1S"],["1mo","1M"],["6mo","6M"],["1y","1A"],["5y","5A"]].map(r=>`<button data-r="${r[0]}" class="${r[0]===detR?"on":""}">${r[1]}</button>`).join("")}</div>
  <div id="graf"><p class="sub" style="padding-top:110px;text-align:center">Cargando gráfica…</p></div>
  <div class="datos">${o.max52?`<div><small>${o.grupo==="cripto"?"Máximo histórico":"Máximo 52 semanas"}</small><b>${fmt(o,o.max52)}</b></div>`:""}${o.min52?`<div><small>Mínimo 52 semanas</small><b>${fmt(o,o.min52)}</b></div>`:""}${o.capitalizacion?`<div><small>Capitalización</small><b>US$ ${num(o.capitalizacion/1e9,1)} mil millones</b></div>`:""}<div><small>Tipo</small><b>${{acciones:"Acción",cripto:"Criptomoneda",indices:"Índice",divisas:"Divisa",materias:"Materia prima",colombia:"Colombia"}[o.grupo]}</b></div></div>
- <div style="display:flex;gap:10px;margin-top:18px"><button class="btn ${on?"sec":""}" id="seguir">${on?"★ En mi lista":"☆ Agregar a mi lista"}</button></div>
+ <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="pinvertir">Invertir (práctica)</button><button class="btn sec" id="seguir">${on?"★ En mi lista":"☆ Agregar a mi lista"}</button></div><div id="pzona"></div>
  <p class="aviso-leg">Información de referencia con posible retraso. No es asesoría ni oferta de inversión.</p>`;
  $("#velo").classList.add("on");document.body.style.overflow="hidden";cargarGraf()}
 function cerrar(){$("#velo").classList.remove("on");document.body.style.overflow="";detS=null}
@@ -96,6 +125,13 @@ async function cargar(primera){try{const j=await (await fetch(API)).json();if(!j
 document.addEventListener("click",e=>{const est=e.target.closest("[data-e]");if(est){e.stopPropagation();const s=est.dataset.e,i=S.lista.indexOf(s);if(i>=0){S.lista.splice(i,1);aviso("Quitado de su lista")}else{S.lista.push(s);aviso("Agregado a su lista")}guardar();pintar();return}
  const t=e.target.closest("#tabs button");if(t){S.tab=t.dataset.t;S.filtro="";$("#q").value="";$$("#tabs button").forEach(b=>b.classList.toggle("on",b===t));history.replaceState(null,"","#"+S.tab);pintar();window.scrollTo({top:0,behavior:"smooth"});return}
  if(e.target.id==="cerrar"||e.target.id==="velo")return cerrar();
+ if(e.target.id==="pinvertir"){const o=buscarO(detS);if(o){$("#pzona").innerHTML=pForm(o);setTimeout(()=>{const i=$("#pmonto");i&&i.focus()},50)}return}
+ const mr=e.target.closest("[data-monto]");if(mr){$("#pmonto").value=mr.dataset.monto;return}
+ if(e.target.id==="pcomprar")return pComprar();
+ const pc=e.target.closest("[data-cerrar]");if(pc){e.stopPropagation();return pCerrar(pc.dataset.cerrar)}
+ if(e.target.id==="preiniciar"){const b=e.target;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Toque otra vez";b.classList.remove("sec");setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="Reiniciar";b.classList.add("sec")}},4000);return}P={efectivo:INI,pos:[],hist:[],desde:Date.now()};pGuardar();aviso("Cuenta de práctica reiniciada");pintar();return}
+ const ir=e.target.closest("[data-irt]");if(ir){const b=$(`#tabs [data-t="${ir.dataset.irt}"]`);b&&b.click();return}
+
  const r=e.target.closest("#rangos button");if(r){detR=r.dataset.r;$$("#rangos button").forEach(b=>b.classList.toggle("on",b===r));$("#graf").innerHTML='<p class="sub" style="padding-top:110px;text-align:center">Cargando gráfica…</p>';cargarGraf();return}
  if(e.target.id==="seguir"){const s=detS,i=S.lista.indexOf(s);if(i>=0)S.lista.splice(i,1);else S.lista.push(s);guardar();const on=S.lista.includes(s);e.target.textContent=on?"★ En mi lista":"☆ Agregar a mi lista";e.target.classList.toggle("sec",on);pintar();return}
  const f=e.target.closest("[data-s]");if(f&&!e.target.closest("#det"))abrir(f.dataset.s)});
