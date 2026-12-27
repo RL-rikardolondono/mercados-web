@@ -50,9 +50,9 @@ function pintar(){const v=$("#vista"),t=S.tab,q=S.filtro.trim().toLowerCase();le
  if(!S.d){if(t==="practica"||t==="real"){v.innerHTML=t==="real"?real():practica()}return}
  if(q){const nq=norm(ALIAS[norm(q)]||q),vis=new Set(),r=todos().filter(o=>!vis.has(o.simbolo)&&norm(o.nombre+" "+o.codigo+" "+o.simbolo).includes(nq)&&vis.add(o.simbolo));h=r.length?tabla(r,`Resultados para «${esc(S.filtro)}»`,""):`<h2>Resultados para «${esc(S.filtro)}»</h2><div class="vacia">No encontramos activos con ese nombre.</div>`}
  else if(t==="resumen"){const ind=[S.d.indices[0],S.d.indices[1],S.d.indices[2],buscarO("BTC"),buscarO("ETH"),buscarO("COP=X"),buscarO("GC=F"),buscarO("BZ=F")].filter(Boolean);
-  const mi=S.lista.map(buscarO).filter(Boolean);
+  const mi=[buscarO("SKC"),...S.lista.filter(s=>s!=="SKC").map(buscarO)].filter(Boolean);
   h=`${monedasSky()}${productos()}<h2>Mercados hoy</h2><p class="sub">Índices, dólar, materias primas y criptomonedas. Toque cualquiera para ver su gráfica.</p><div class="carrusel">${ind.map(tarjetaInd).join("")}</div>${movimientos()}<div class="grid2"><div>${tabla(mi.slice(0,8),"Mi lista de seguimiento",'Toque la estrella <b style="color:#f5b400">★</b> en cualquier activo para seguirlo.')}</div><div>${tabla(S.d.cripto.slice(0,8),'Criptomonedas <span class="vivo"><i></i>En vivo</span>',"Precio segundo a segundo.")}</div></div>`}
- else if(t==="lista"){const mi=S.lista.map(buscarO).filter(Boolean);h=mi.length?tabla(mi,"Mi lista de seguimiento","Se guarda en este navegador."):`<h2>Mi lista de seguimiento</h2><div class="vacia">Aún no sigue ningún activo. Toque la estrella ☆ junto a cualquier acción, índice o cripto.</div>`}
+ else if(t==="lista"){const mi=[buscarO("SKC"),...S.lista.filter(s=>s!=="SKC").map(buscarO)].filter(Boolean);h=mi.length?tabla(mi,"Mi lista de seguimiento","Se guarda en este navegador."):`<h2>Mi lista de seguimiento</h2><div class="vacia">Aún no sigue ningún activo. Toque la estrella ☆ junto a cualquier acción, índice o cripto.</div>`}
  else if(t==="skynet")h=monedasSky()+productos();
  else if(t==="practica")h=practica();
  else if(t==="real")h=real();
