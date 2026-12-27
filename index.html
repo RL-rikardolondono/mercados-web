@@ -25,8 +25,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
 .btn.sec{background:#fff;color:#0b2545;border:1px solid #cdd5e0}
 :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 .neutro{color:var(--ts)}
-.tabs{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;padding:14px 0 0}.tabs::-webkit-scrollbar{display:none}
-.tabs button{border:0;background:none;padding:6px 0 12px;font-weight:700;font-size:clamp(17px,2.2vw,22px);color:#6b7280;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:14px 24px 0 0;scroll-padding:0 40px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:6px 0 12px;font-weight:700;font-size:16px;color:#6b7280;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--tx);border-color:var(--tx)}
 .cinta{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--linea);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .cinta>div{display:inline-block;padding:10px 0;animation:cinta 60s linear infinite}.cinta:hover>div{animation-play-state:paused}
@@ -136,6 +136,8 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
 .ptab{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ptab>div{background:var(--fondo2);border-radius:12px;padding:12px 14px}.ptab small{display:block;color:var(--ts);font-size:12px;font-weight:600}.ptab b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.ptab span{font-size:12.5px;font-weight:700}
 .ptab-tot{grid-column:1/-1;background:#fff8e1!important;border:1px solid #f0d78c}
 @media(max-width:860px){.ptar-zona{grid-template-columns:1fr}}
+.ver{width:16px!important;height:16px!important;vertical-align:-2px;margin-left:5px;flex:0 0 16px}.act b{display:flex!important;align-items:center}
+.tabs.mas{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 </style>
 </head>
 <body>
@@ -146,7 +148,7 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
  <a class="btn sec ocu2" href="https://sgusd.skynetgenesis.com" target="_blank" rel="noopener">Billetera SGUSD</a><button class="btn" id="bCuenta">Ingresar</button>
 </div>
 <div class="env"><nav class="tabs" id="tabs">
- <button data-t="real">Cuenta real</button><button data-t="practica">Cuenta de práctica</button><span class="sep"></span><button data-t="skynet">SkyNet</button><button data-t="divisas">Divisas</button><button data-t="resumen" class="on">Resumen</button><button data-t="acciones">Acciones</button><button data-t="cripto">Cripto</button><button data-t="indices">Índices</button><button data-t="futuros">Futuros</button><button data-t="etf">ETF</button><button data-t="materias">Materias primas</button><button data-t="colombia">Colombia</button><button data-t="lista">Mi lista</button>
+ <button data-t="real">Cuenta real</button><button data-t="practica">Cuenta de práctica</button><span class="sep"></span><button data-t="skynet">SkyNet</button><button data-t="divisas">Divisas</button><button data-t="resumen" class="on">Resumen</button><button data-t="acciones">Acciones</button><button data-t="cripto">Cripto</button><button data-t="indices">Índices</button><button data-t="futuros">Futuros</button><button data-t="etf">ETF</button><button data-t="materias">Materias</button><button data-t="colombia">Colombia</button><button data-t="lista">Mi lista</button>
 </nav></div>
 <div class="cinta" id="cinta"><div></div></div>
 </header>
@@ -160,6 +162,6 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
 
 <div class="velo" id="velo"><div class="det" id="det"></div></div>
 <div class="velo" id="velo2" style="z-index:70"><div class="det cta" id="cta"></div></div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
