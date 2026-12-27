@@ -125,6 +125,17 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
 #tabs button[data-t="practica"].on{border-color:#c79200}
 .tabs .sep{width:1px;background:#e3e8ef;margin:8px 0 14px;flex:0 0 1px}
 @media(max-width:860px){.real-saldo{grid-template-columns:1fr}.real-saldo>div+div{border-left:0;border-top:1px solid #e3e8ef}.rmov{grid-template-columns:86px 1fr auto}.buscar{display:flex;max-width:none;order:9;flex-basis:100%;margin-bottom:8px}.cab .env{flex-wrap:wrap;height:auto;padding-top:10px}.ocu2{display:none}}
+
+.ptar-zona{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;margin:18px 0 6px;align-items:stretch}
+.ptar{position:relative;aspect-ratio:1.586;border-radius:18px;padding:20px 22px;color:#f4ecd6;background:linear-gradient(135deg,#2b2b2e 0%,#17171a 55%,#3a2e12 100%);box-shadow:0 14px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.ptar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px);pointer-events:none}
+.ptar-f1{display:flex;justify-content:space-between;align-items:center}.ptar-et{background:#c79200;color:#1a1200;font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-radius:6px;padding:3px 9px}.ptar-m{font-weight:700;font-size:13px;opacity:.85}
+.ptar-chip{width:42px;height:31px;border-radius:7px;background:linear-gradient(135deg,#e8c766,#a77d1c);margin:16px 0 auto}
+.ptar small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.ptar b{font-size:clamp(24px,3vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.3px}.ptar b i{font-style:normal;font-size:12px;font-weight:600;opacity:.75}
+.ptar-f2{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;letter-spacing:.1em;opacity:.85}
+.ptab{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ptab>div{background:var(--fondo2);border-radius:12px;padding:12px 14px}.ptab small{display:block;color:var(--ts);font-size:12px;font-weight:600}.ptab b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.ptab span{font-size:12.5px;font-weight:700}
+.ptab-tot{grid-column:1/-1;background:#fff8e1!important;border:1px solid #f0d78c}
+@media(max-width:860px){.ptar-zona{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -149,6 +160,6 @@ h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px;margin:34px 0 4px;display
 
 <div class="velo" id="velo"><div class="det" id="det"></div></div>
 <div class="velo" id="velo2" style="z-index:70"><div class="det cta" id="cta"></div></div>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
