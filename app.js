@@ -77,7 +77,7 @@ const enCop=x=>{const c=copRef();return c?"≈ $ "+num(x*c,0)+" COP":""};
 function sesGuardar(s){SES=s;try{s?sessionStorage.setItem("skm_sesion",JSON.stringify(s)):sessionStorage.removeItem("skm_sesion")}catch(e){}if(!s){P=null;R=null}pintarCuenta()}
 async function api(ruta,cuerpo){if(SES&&SES.exp<=Date.now()){sesGuardar(null);throw new Error("Su sesión terminó. Ingrese de nuevo.")}
  let r;try{r=await fetch(BASE+ruta,{method:cuerpo?"POST":"GET",headers:Object.assign({"content-type":"application/json"},SES?{authorization:"Bearer "+SES.token}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined})}catch(e){throw new Error("Sin conexión. Revise su internet e intente de nuevo.")}
- let j={};try{j=await r.json()}catch(e){}if(r.status===401&&SES&&ruta!=="/login"){sesGuardar(null);throw new Error("Su sesión terminó. Ingrese de nuevo.")}if(!r.ok)throw new Error(j.error||"No se pudo completar. Intente de nuevo.");return j}
+ let j={};try{j=await r.json()}catch(e){}if(r.status===401&&SES&&!ruta.startsWith("/login")){sesGuardar(null);throw new Error("Su sesión terminó. Ingrese de nuevo.")}if(!r.ok)throw new Error(j.error||"No se pudo completar. Intente de nuevo.");return j}
 function pintarCuenta(){const b=$("#bCuenta");if(!b)return;b.textContent=SES?(SES.nombre||"Mi cuenta").split(" ")[0]:"Ingresar";b.classList.toggle("sec",!!SES)}
 async function pCargar(){if(!SES||pCargando)return;pCargando=true;try{P=await api("/practica");pError=""}catch(e){pError=e.message}finally{pCargando=false}if(S.tab==="practica")pintar()}
 async function rCargar(){if(!SES||rCargando)return;rCargando=true;try{const [y,m]=await Promise.all([api("/yo"),api("/movimientos")]);R={u:y.usuario,mov:(m.movimientos||[]).slice(0,8)};rError=""}catch(e){rError=e.message}finally{rCargando=false}if(S.tab==="real")pintar()}
@@ -144,8 +144,17 @@ function modalCuenta(modo){const m=$("#cta");
   <p class="sub" style="margin-top:14px;text-align:center">¿No tiene cuenta? <a href="#" data-auth="crear">Abrir una cuenta</a></p>`}
  m.dataset.modo=modo;$("#velo2").classList.add("on");document.body.style.overflow="hidden";setTimeout(()=>{const i=m.querySelector("input,a.btn");i&&i.focus()},50)}
 function cerrarCuenta(){$("#velo2").classList.remove("on");$("#cta").innerHTML="";if(!$("#velo").classList.contains("on"))document.body.style.overflow=""}
+function pasoCodigo(r){const m=$("#cta");
+ m.innerHTML=`<div class="top"><b style="font-size:20px">Código de verificación</b><button class="x" id="ctaX" aria-label="Cerrar">✕</button></div>
+ <p class="sub" style="margin:6px 0 14px">Le enviamos un código de 6 dígitos a <b>${esc(r.correo||"su correo")}</b>. Vence en 10 minutos. Si no llega, revise la carpeta de spam.</p>
+ <form id="ctaC" class="ctaf"><label>Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:8px"></label><button class="btn" type="submit" id="ctaB">Verificar e ingresar</button></form>`;
+ m.dataset.reto=r.reto;setTimeout(()=>{const i=m.querySelector("input");i&&i.focus()},50)}
+async function enviarCodigo(f){const b=$("#ctaB");if(b.disabled)return;const c=String(new FormData(f).get("codigo")||"").replace(/\D/g,"");if(c.length!==6)return aviso("Escriba los 6 dígitos del código");b.disabled=true;b.textContent="Verificando…";
+ try{const r=await api("/login/codigo",{reto:$("#cta").dataset.reto,codigo:c});sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});cerrarCuenta();aviso("Sesión iniciada");P=null;R=null;
+  if($("#velo").classList.contains("on")&&detS){await pCargar();const o=buscarO(detS);if(o)$("#pzona").innerHTML=pForm(o)}else if(S.tab==="real"||S.tab==="practica")pintar();else irA("real")}
+ catch(e){aviso(e.message);if(/venció|Demasiados/.test(e.message))modalCuenta("entrar");else if(b.isConnected){b.disabled=false;b.textContent="Verificar e ingresar"}}}
 async function enviarCuenta(f){const d=Object.fromEntries(new FormData(f)),b=$("#ctaB");b.disabled=true;b.textContent="Verificando…";
- try{const r=await api("/login",{email:d.email,clave:d.clave});f.reset();sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});
+ try{let r=await api("/login",{email:d.email,clave:d.clave});f.reset();if(r.paso==="codigo"){pasoCodigo(r);return}sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});
   cerrarCuenta();aviso("Sesión iniciada");P=null;R=null;
   if($("#velo").classList.contains("on")&&detS){await pCargar();const o=buscarO(detS);if(o)$("#pzona").innerHTML=pForm(o)}else if(S.tab==="real"||S.tab==="practica")pintar();else irA("real")}
  catch(e){aviso(e.message);if(b.isConnected){b.disabled=false;b.textContent="Ingresar"}}}
@@ -158,7 +167,7 @@ function abrir(sim){const o=buscarO(sim);if(!o)return;detS=sim;detR=o.grupo==="c
  <div class="rangos" id="rangos">${[["1d","1D"],["5d","1S"],["1mo","1M"],["6mo","6M"],["1y","1A"],["5y","5A"]].map(r=>`<button data-r="${r[0]}" class="${r[0]===detR?"on":""}">${r[1]}</button>`).join("")}</div>
  <div id="graf"><p class="sub" style="padding-top:110px;text-align:center">Cargando gráfica…</p></div>
  <div class="datos">${o.max52?`<div><small>${o.grupo==="cripto"?"Máximo histórico":"Máximo 52 semanas"}</small><b>${fmt(o,o.max52)}</b></div>`:""}${o.min52?`<div><small>Mínimo 52 semanas</small><b>${fmt(o,o.min52)}</b></div>`:""}${o.capitalizacion?`<div><small>Capitalización</small><b>US$ ${num(o.capitalizacion/1e9,1)} mil millones</b></div>`:""}<div><small>Tipo</small><b>${{acciones:"Acción",etf:"Fondo (ETF)",futuros:"Futuro",skynet:"Moneda SkyNet",cripto:"Criptomoneda",indices:"Índice",divisas:"Divisa",materias:"Materia prima",colombia:"Colombia"}[o.grupo]}</b></div></div>
- <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" id="pinvertir">Comprar en práctica</button><button class="btn sec" id="seguir">${on?"★ En mi lista":"☆ Agregar a mi lista"}</button></div><div id="pzona"></div>
+ <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${S.tab==="practica"?'<button class="btn" id="pinvertir">Comprar en práctica</button>':o.simbolo==="SKC"?'<a class="btn" href="https://skc.skynetgenesis.com/#comprar" target="_blank" rel="noopener">Cómo comprar SKC</a>':""}<button class="btn sec" id="seguir">${on?"★ En mi lista":"☆ Agregar a mi lista"}</button></div><div id="pzona"></div>
  <p class="aviso-leg">${o.simbolo==="SKC"?"SKC es un criptoactivo emitido por SkyNet Genesis. No es un valor, un depósito ni una inversión garantizada, y su precio puede bajar hasta cero. ":""}Información de referencia con posible retraso. No es asesoría ni oferta de inversión.</p>`;
  $("#velo").classList.add("on");document.body.style.overflow="hidden";cargarGraf()}
 function cerrar(){$("#velo").classList.remove("on");document.body.style.overflow="";detS=null}
@@ -166,7 +175,7 @@ async function cargarGraf(){const o=buscarO(detS);if(!o)return;const g=$("#graf"
  try{if(o.grupo==="cripto"){const p={"1d":["5m",288],"5d":["30m",336],"1mo":["4h",180],"6mo":["1d",183],"1y":["1d",365],"5y":["1w",260]}[detR];
    const k=await (await fetch(KL+(WS_CR[o.simbolo]||"btcusdt").toUpperCase()+"&interval="+p[0]+"&limit="+p[1])).json();if(o.simbolo==="USDT")throw 0;pts=k.map(x=>[x[0],+x[4]])}
   else{const j=await (await fetch(API+"/serie?s="+encodeURIComponent(o.simbolo)+"&r="+detR)).json();pts=j.puntos||[]}}catch(e){pts=(o.serie||[]).map((v,i)=>[i,v])}
- if(detS!==o.simbolo)return;if(pts.length<2){g.innerHTML='<p class="sub" style="padding-top:110px;text-align:center">Gráfica no disponible por ahora.</p>';return}
+ if(detS!==o.simbolo)return;if(pts.length<2&&o.serie&&o.serie.length>1)pts=o.serie.map((v,i)=>[i,v]);if(pts.length<2){g.innerHTML='<p class="sub" style="padding-top:110px;text-align:center">Gráfica no disponible por ahora.</p>';return}
  g._pts=pts;dibujar()}
 function dibujar(){const g=$("#graf");if(!g||!g._pts)return;const pts=g._pts,W=700,H=280,vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1,up=vs[vs.length-1]>=vs[0],col=up?"#0a8f3a":"#c62828";
  const X=i=>(i/(pts.length-1))*W,Y=v=>H-14-((v-mn)/r)*(H-34);const d=pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");const o=buscarO(detS);
@@ -211,7 +220,7 @@ document.addEventListener("click",e=>{const est=e.target.closest("[data-e]");if(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#velo2").classList.contains("on"))cerrarCuenta();else cerrar();return}
  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".fila,.ind,.pfila")){e.preventDefault();abrir(e.target.dataset.s)}});
 document.addEventListener("input",e=>{if(e.target.id==="pmonto")pPrev()});
-document.addEventListener("submit",e=>{if(e.target.id==="ctaF"){e.preventDefault();enviarCuenta(e.target)}if(e.target.id==="pform"){e.preventDefault();pComprar()}});
+document.addEventListener("submit",e=>{if(e.target.id==="ctaF"){e.preventDefault();enviarCuenta(e.target)}if(e.target.id==="ctaC"){e.preventDefault();enviarCodigo(e.target)}if(e.target.id==="pform"){e.preventDefault();pComprar()}});
 pintarCuenta();
 let tq;$("#q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{S.filtro=e.target.value;pintar()},150)});
 const h=location.hash.slice(1);if(h&&$(`#tabs [data-t="${h}"]`)){S.tab=h;$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===h))}
