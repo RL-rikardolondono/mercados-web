@@ -41,7 +41,7 @@ input,select{background:#081510!important;color:var(--tx)!important;border-color
 /* portada */
 .hero{position:relative;overflow:hidden;margin-top:22px;border-radius:26px;border:1px solid rgba(230,193,112,.28);padding:30px;display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:center;background:radial-gradient(circle at 80% 40%,rgba(230,193,112,.16),transparent 55%),linear-gradient(135deg,#12291b,#081209)}
 .hero h1{margin:0;font-size:clamp(30px,5vw,54px);line-height:1.04;letter-spacing:-1.4px}
-.hero h1 em{display:block;font-style:normal;background:linear-gradient(100deg,#c99c3f 20%,#fff3cf 40%,#c99c3f 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cBrillo 4s linear infinite}
+.hero h1 em{display:block;padding-bottom:.14em;font-style:normal;background:linear-gradient(100deg,#c99c3f 20%,#fff3cf 40%,#c99c3f 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cBrillo 4s linear infinite}
 .hero p{color:var(--ts);max-width:520px;margin:14px 0 18px;font-size:16px}
 .hero .acc{display:flex;gap:10px;flex-wrap:wrap}
 .esc{position:relative;height:250px;perspective:700px}
