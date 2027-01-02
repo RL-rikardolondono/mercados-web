@@ -61,3 +61,9 @@ input,select{background:#081510!important;color:var(--tx)!important;border-color
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:22px}.esc{height:260px}}
 @media(prefers-reduced-motion:reduce){.hero *,.ind,.prod,.cinta>div{animation:none!important}}
 .ptar{align-self:start;min-width:0}
+
+/* ingreso: elegir cuenta y envío real */
+.gbtn{display:flex;justify-content:center;min-height:44px}.gsep{text-align:center;margin:10px 0}
+.elegir{display:grid;gap:12px;margin-top:16px}.elegir .btn{display:block;width:100%;padding:16px;text-align:left;font-size:17px}.elegir small{display:block;font-size:13px;font-weight:500;margin-top:4px;opacity:.85}
+.aviso-real{border:1px solid #d9a441;background:rgba(217,164,65,.14);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.renv{max-width:420px}.renv-res{font-size:14px;margin:8px 0 0}

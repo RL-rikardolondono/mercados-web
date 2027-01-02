@@ -65,6 +65,8 @@ function cinta(){const a=[...S.d.indices.slice(0,3),buscarO("COP=X"),...S.d.crip
 
 // ---------- cuentas: REAL (billetera SGUSD) y PRÁCTICA (saldo virtual) ----------
 const BASE="https://sgusd.apps.skynetgenesis.com/api",BANCO="https://sgusd.skynetgenesis.com";
+const GOOGLE_ID=""; // ID público del cliente OAuth; vacío = botón de Google oculto
+let E={para:"",monto:"",pin:"",nota:"",listo:"",llave:""};
 try{localStorage.removeItem("skm_sesion")}catch(e){}
 let SES=(()=>{try{const s=JSON.parse(sessionStorage.getItem("skm_sesion")||"null");return s&&s.token&&s.exp>Date.now()?s:null}catch(e){return null}})();
 let P=null,pCargando=false,pError="",R=null,rCargando=false,rError="";
@@ -74,25 +76,34 @@ const clase=x=>x>0?"sube":x<0?"baja":"neutro";
 const leerMonto=v=>{v=String(v||"").trim().replace(/\s/g,"");if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,"").replace(",",".");else v=v.replace(/[.,](?=\d{3}(\D|$))/g,"");const n=Number(v);return Number.isFinite(n)?Math.round(n*100)/100:NaN};
 const copRef=()=>{const c=buscarO("COP=X");return c&&c.precio};
 const enCop=x=>{const c=copRef();return c?"≈ $ "+num(x*c,0)+" COP":""};
-function sesGuardar(s){SES=s;try{s?sessionStorage.setItem("skm_sesion",JSON.stringify(s)):sessionStorage.removeItem("skm_sesion")}catch(e){}if(!s){P=null;R=null}pintarCuenta()}
-async function api(ruta,cuerpo){if(SES&&SES.exp<=Date.now()){sesGuardar(null);throw new Error("Su sesión terminó. Ingrese de nuevo.")}
- let r;try{r=await fetch(BASE+ruta,{method:cuerpo?"POST":"GET",headers:Object.assign({"content-type":"application/json"},SES?{authorization:"Bearer "+SES.token}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined})}catch(e){throw new Error("Sin conexión. Revise su internet e intente de nuevo.")}
+function sesGuardar(s){SES=s;try{s?sessionStorage.setItem("skm_sesion",JSON.stringify(s)):sessionStorage.removeItem("skm_sesion")}catch(e){}if(!s){P=null;R=null;E={para:"",monto:"",pin:"",nota:"",listo:"",llave:""}}pintarCuenta()}
+async function api(ruta,cuerpo,extra){if(SES&&SES.exp<=Date.now()){sesGuardar(null);throw new Error("Su sesión terminó. Ingrese de nuevo.")}
+ let r;try{r=await fetch(BASE+ruta,{method:cuerpo?"POST":"GET",headers:Object.assign({"content-type":"application/json"},SES?{authorization:"Bearer "+SES.token}:{},extra||{}),body:cuerpo?JSON.stringify(cuerpo):undefined})}catch(e){throw new Error("Sin conexión. Revise su internet e intente de nuevo.")}
  let j={};try{j=await r.json()}catch(e){}if(r.status===401&&SES&&!ruta.startsWith("/login")){sesGuardar(null);throw new Error("Su sesión terminó. Ingrese de nuevo.")}if(!r.ok)throw new Error(j.error||"No se pudo completar. Intente de nuevo.");return j}
 function pintarCuenta(){const b=$("#bCuenta");if(!b)return;b.textContent=SES?(SES.nombre||"Mi cuenta").split(" ")[0]:"Ingresar";b.classList.toggle("sec",!!SES)}
 async function pCargar(){if(!SES||pCargando)return;pCargando=true;try{P=await api("/practica");pError=""}catch(e){pError=e.message}finally{pCargando=false}if(S.tab==="practica")pintar()}
 async function rCargar(){if(!SES||rCargando)return;rCargando=true;try{const [y,m]=await Promise.all([api("/yo"),api("/movimientos")]);R={u:y.usuario,mov:(m.movimientos||[]).slice(0,8)};rError=""}catch(e){rError=e.message}finally{rCargando=false}if(S.tab==="real")pintar()}
 function ingresoBloque(titulo,texto){return`<div class="ingreso"><h3>${titulo}</h3><p>${texto}</p><div class="acc"><button class="btn" data-auth="entrar">Ingresar con mi cuenta SGUSD</button><button class="btn sec" data-auth="crear">Abrir una cuenta</button></div></div>`}
 // ----- CUENTA REAL -----
-function real(){const enc=`<section class="real"><div class="real-cab"><span class="real-et">Cuenta real</span><h2>Mi cuenta SGUSD</h2><p>Consulte aquí el saldo y los movimientos reales de su cuenta SGUSD. Los envíos, recargas y retiros se hacen en la billetera SGUSD.</p></div>`;
- if(!SES)return enc+ingresoBloque("Ingrese para ver su cuenta real","Use el correo y la contraseña de su cuenta SGUSD.")+`</section>${pieReal()}`;
+function real(){const enc=`<section class="real"><div class="real-cab"><span class="real-et">Cuenta real</span><h2>Mi cuenta SGUSD</h2><p>Aquí ve su saldo y movimientos reales y puede enviar SGUSD con su PIN. Las recargas y los retiros se hacen en la billetera SGUSD.</p></div>`;
+ if(!SES)return enc+ingresoBloque("Ingrese para ver su cuenta real","Use su cuenta SGUSD.")+`</section>${pieReal()}`;
  if(!R){if(rError){const m=rError;rError="";return enc+`<div class="ingreso"><p>${esc(m)}</p><div class="acc"><button class="btn" data-irt="real">Intentar de nuevo</button></div></div></section>`}rCargar();return enc+`<p class="real-carga">Consultando su cuenta…</p></section>`}
  const u=R.u,saldo=Number(u.saldo)||0,ret=Number(u.retenido)||0;
  const mov=R.mov.map(x=>{const m=Number(x.monto)||0,ent=x.entrada;return`<div class="rmov"><span>${new Date(x.fecha).toLocaleDateString("es-CO",{day:"2-digit",month:"2-digit",year:"numeric"})}</span><span>${esc({envio:"Envío",recarga:"Recarga",deposito:"Depósito",retiro:"Retiro",pago:"Pago",comision:"Comisión",cambio:"Cambio"}[x.tipo]||x.tipo)}${ent?(x.de?" · de "+esc(x.de):""):(x.para?" · a "+esc(x.para):"")}</span><span class="${ent?"rent":"rsal"}">${ent?"+":"-"}${num(m,2)} SGUSD</span></div>`}).join("");
  return enc+`<div class="real-saldo"><div><small>Saldo disponible</small><b>${num(saldo,2)} <i>SGUSD</i></b><em>${enCop(saldo)}${copRef()?" · referencia con la tasa del día":""}</em></div>
   <div><small>Titular</small><span>${esc(u.nombre)}</span><small style="margin-top:10px">Estado</small><span>${u.congelada?"Cuenta bloqueada":u.verificado?"Verificada":"Sin verificar"}${ret?" · Retenido "+num(ret,2):""}</span></div></div>
   <div class="real-acc"><a class="btn" href="${BANCO}" target="_blank" rel="noopener">Abrir mi billetera SGUSD</a><a class="btn sec" href="https://skc.skynetgenesis.com/" target="_blank" rel="noopener">SkyNet Coin (SKC)</a></div>
+  <h3 class="real-sub">Enviar SGUSD</h3><div class="aviso-real">Está en su <b>cuenta real</b>: este envío mueve dinero de verdad y no se puede deshacer desde aquí.</div>
+  <form id="renv" class="ctaf renv"><label>Para (correo, celular o código SG-)<input name="para" required maxlength="120" autocomplete="off" value="${esc(E.para)}"></label><label>Monto en SGUSD<input name="monto" required inputmode="decimal" autocomplete="off" value="${esc(E.monto)}"></label><label>Nota (opcional)<input name="nota" maxlength="60" autocomplete="off" value="${esc(E.nota)}"></label><label>PIN de 6 dígitos<input name="pin" type="password" required inputmode="numeric" maxlength="6" autocomplete="off" value="${esc(E.pin)}"></label><button class="btn" type="submit" id="renvB">${E.listo?"Confirmar envío real":"Revisar envío"}</button><p class="renv-res" id="renvR" role="status">${esc(E.listo)}</p></form>
   <h3 class="real-sub">Últimos movimientos</h3>${mov?`<div class="rlista">${mov}</div>`:`<p class="real-carga">Aún no hay movimientos.</p>`}
   <div class="real-acc"><button class="btn sec" id="psalir">Cerrar sesión</button></div></section>${pieReal()}`}
+async function enviarReal(){if(!E.para.trim()||!E.monto.trim()||!/^\d{6}$/.test(E.pin))return aviso("Complete destinatario, monto y su PIN de 6 dígitos");
+ const m=leerMonto(E.monto);if(!Number.isFinite(m)||m<=0)return aviso("Escriba una cantidad válida, por ejemplo 25");
+ const b=$("#renvB"),z=$("#renvR");
+ if(!E.listo){E.listo=`Va a enviar ${num(m,2)} SGUSD reales a ${E.para.trim()}, más 0,5 % de comisión (${num(m*.005,2)}). Revise y toque «Confirmar envío real».`;E.llave=Date.now().toString(36)+Math.random().toString(36).slice(2,10);b.textContent="Confirmar envío real";z.textContent=E.listo;return}
+ if(b.disabled)return;b.disabled=true;b.textContent="Enviando…";
+ try{const r=await api("/enviar",{para:E.para.trim(),monto:m.toFixed(2),nota:E.nota,pin:E.pin},{"idempotency-key":E.llave});E={para:"",monto:"",pin:"",nota:"",listo:"",llave:""};aviso("Envío real hecho: "+r.codigo);R=null;pintar()}
+ catch(e){aviso(e.message);E.pin="";E.listo="";if(b.isConnected){b.disabled=false;b.textContent="Revisar envío";$("#renv").pin.value="";z.textContent=e.message}}}
 function pieReal(){return`<p class="aviso-leg">SGUSD es un servicio de SkyNet Genesis S.A.S. SkyNet Genesis no es una entidad vigilada por la Superintendencia Financiera de Colombia. Consulte los términos y el informe de reservas en la billetera antes de usarla.</p>`}
 // ----- CUENTA DE PRÁCTICA -----
 const BANDA=`<div class="banda-prac"><b>Práctica</b> Saldo virtual · no es dinero real · no se puede enviar, retirar ni cambiar por SGUSD reales</div>`;
@@ -131,7 +142,7 @@ async function pCerrar(btn){const id=btn.dataset.cerrar;if(btn.disabled)return;i
  btn.disabled=true;btn.textContent="Vendiendo…";try{P=await api("/practica/cerrar",{id});const h=P.hist[0];aviso(`Venta de práctica: recibió ${sg(h?h.monto:0)} (${signo(h?h.g:0)}${sg(Math.abs(h?h.g:0))})`);pintar()}catch(e){aviso(e.message);if(btn.isConnected){btn.disabled=false;btn.textContent="Vender"}}}
 function irA(t){if(!$(`#tabs [data-t="${t}"]`))t="resumen";S.tab=t;S.filtro="";const q=$("#q");if(q)q.value="";$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);pintar();window.scrollTo({top:0,behavior:"smooth"})}
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==S.tab)irA(h)});
-setInterval(()=>{if(document.hidden||!SES||S.filtro||$("#velo").classList.contains("on")||$("#velo2").classList.contains("on"))return;if(S.tab==="practica")pCargar();else if(S.tab==="real")rCargar()},30000);
+setInterval(()=>{if(document.hidden||!SES||S.filtro||$("#velo").classList.contains("on")||$("#velo2").classList.contains("on"))return;if(S.tab==="practica")pCargar();else if(S.tab==="real"&&!E.monto&&!E.pin&&!E.para)rCargar()},30000);
 // ----- ingresar (la cuenta se abre en la billetera SGUSD) -----
 function modalCuenta(modo){const m=$("#cta");
  if(modo==="crear"){m.innerHTML=`<div class="top"><b style="font-size:20px">Abrir una cuenta SGUSD</b><button class="x" id="ctaX" aria-label="Cerrar">✕</button></div>
@@ -139,10 +150,20 @@ function modalCuenta(modo){const m=$("#cta");
   <a class="btn" style="display:block;text-align:center" href="${BANCO}/#registro" target="_blank" rel="noopener">Ir a la billetera SGUSD para abrir la cuenta</a>
   <p class="sub" style="margin-top:14px;text-align:center">¿Ya tiene cuenta? <a href="#" data-auth="entrar">Ingresar</a></p>`}
  else{m.innerHTML=`<div class="top"><b style="font-size:20px">Ingresar</b><button class="x" id="ctaX" aria-label="Cerrar">✕</button></div>
-  <p class="sub" style="margin:6px 0 14px">Use el correo y la contraseña de su cuenta SGUSD. Aquí nunca se pide su PIN.</p>
+  <p class="sub" style="margin:6px 0 14px">Use el correo y la contraseña de su cuenta SGUSD. El PIN solo se pide al enviar dinero real.</p>
+  ${GOOGLE_ID?'<div id="gbtn" class="gbtn"></div><p class="sub gsep">o con correo y contraseña</p>':""}
   <form id="ctaF" class="ctaf"><label>Correo<input name="email" type="email" autocomplete="email" required></label><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><button class="btn" type="submit" id="ctaB">Ingresar</button></form>
   <p class="sub" style="margin-top:14px;text-align:center">¿No tiene cuenta? <a href="#" data-auth="crear">Abrir una cuenta</a></p>`}
- m.dataset.modo=modo;$("#velo2").classList.add("on");document.body.style.overflow="hidden";setTimeout(()=>{const i=m.querySelector("input,a.btn");i&&i.focus()},50)}
+ m.dataset.modo=modo;if(modo!=="crear")botonGoogle();$("#velo2").classList.add("on");document.body.style.overflow="hidden";setTimeout(()=>{const i=m.querySelector("input,a.btn");i&&i.focus()},50)}
+function botonGoogle(){if(!GOOGLE_ID)return;const pon=()=>{const z=$("#gbtn");if(!z||!window.google)return;google.accounts.id.initialize({client_id:GOOGLE_ID,callback:entrarGoogle});google.accounts.id.renderButton(z,{theme:"outline",size:"large",text:"signin_with",locale:"es",width:280})};
+ if(window.google&&google.accounts)return pon();let s=$("#gsi");if(!s){s=document.createElement("script");s.id="gsi";s.src="https://accounts.google.com/gsi/client";s.async=true;s.onerror=()=>{s.remove();aviso("No se pudo cargar Google. Use correo y contraseña.")};document.head.appendChild(s)}s.addEventListener("load",pon)}
+async function entrarGoogle(g){try{const r=await api("/google",{credential:g.credential});sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});await tras()}catch(e){aviso(e.message)}}
+// Después de entrar, el usuario elige a qué cuenta pasa.
+async function tras(){P=null;R=null;
+ if($("#velo").classList.contains("on")&&detS){cerrarCuenta();aviso("Sesión iniciada");await pCargar();const o=buscarO(detS);if(o)$("#pzona").innerHTML=pForm(o);return}
+ const m=$("#cta");m.innerHTML=`<div class="top"><b style="font-size:20px">¿A qué cuenta quiere entrar?</b><button class="x" id="ctaX" aria-label="Cerrar">✕</button></div>
+ <div class="elegir"><button class="btn" data-ir="practica">Cuenta de práctica<small>Saldo virtual, sin riesgo</small></button><button class="btn sec" data-ir="real">Cuenta real<small>Está ingresando a su cuenta real: dinero de verdad</small></button></div>`;
+ $("#velo2").classList.add("on");document.body.style.overflow="hidden"}
 function cerrarCuenta(){$("#velo2").classList.remove("on");$("#cta").innerHTML="";if(!$("#velo").classList.contains("on"))document.body.style.overflow=""}
 function pasoCodigo(r){const m=$("#cta");
  m.innerHTML=`<div class="top"><b style="font-size:20px">Código de verificación</b><button class="x" id="ctaX" aria-label="Cerrar">✕</button></div>
@@ -150,13 +171,11 @@ function pasoCodigo(r){const m=$("#cta");
  <form id="ctaC" class="ctaf"><label>Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:8px"></label><button class="btn" type="submit" id="ctaB">Verificar e ingresar</button></form>`;
  m.dataset.reto=r.reto;setTimeout(()=>{const i=m.querySelector("input");i&&i.focus()},50)}
 async function enviarCodigo(f){const b=$("#ctaB");if(b.disabled)return;const c=String(new FormData(f).get("codigo")||"").replace(/\D/g,"");if(c.length!==6)return aviso("Escriba los 6 dígitos del código");b.disabled=true;b.textContent="Verificando…";
- try{const r=await api("/login/codigo",{reto:$("#cta").dataset.reto,codigo:c});sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});cerrarCuenta();aviso("Sesión iniciada");P=null;R=null;
-  if($("#velo").classList.contains("on")&&detS){await pCargar();const o=buscarO(detS);if(o)$("#pzona").innerHTML=pForm(o)}else if(S.tab==="real"||S.tab==="practica")pintar();else irA("real")}
+ try{const r=await api("/login/codigo",{reto:$("#cta").dataset.reto,codigo:c});sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});await tras()}
  catch(e){aviso(e.message);if(/venció|Demasiados/.test(e.message))modalCuenta("entrar");else if(b.isConnected){b.disabled=false;b.textContent="Verificar e ingresar"}}}
 async function enviarCuenta(f){const d=Object.fromEntries(new FormData(f)),b=$("#ctaB");b.disabled=true;b.textContent="Verificando…";
  try{let r=await api("/login",{email:d.email,clave:d.clave});f.reset();if(r.paso==="codigo"){pasoCodigo(r);return}sesGuardar({token:r.token,nombre:r.usuario.nombre,exp:Date.now()+110*60000});
-  cerrarCuenta();aviso("Sesión iniciada");P=null;R=null;
-  if($("#velo").classList.contains("on")&&detS){await pCargar();const o=buscarO(detS);if(o)$("#pzona").innerHTML=pForm(o)}else if(S.tab==="real"||S.tab==="practica")pintar();else irA("real")}
+  await tras()}
  catch(e){aviso(e.message);if(b.isConnected){b.disabled=false;b.textContent="Ingresar"}}}
 
 // ---------- detalle con gráfica grande ----------
@@ -209,6 +228,7 @@ document.addEventListener("click",e=>{const est=e.target.closest("[data-e]");if(
  const pc=e.target.closest("[data-cerrar]");if(pc){e.stopPropagation();return pCerrar(pc)}
  const au=e.target.closest("[data-auth]");if(au){e.preventDefault();return modalCuenta(au.dataset.auth)}
  if(e.target.id==="bCuenta"){if(SES)irA("real");else modalCuenta("entrar");return}
+ const el=e.target.closest("[data-ir]");if(el){cerrarCuenta();irA(el.dataset.ir);pintar();return}
  if(e.target.id==="ctaX"||e.target.id==="velo2")return cerrarCuenta();
  if(e.target.id==="psalir"){sesGuardar(null);aviso("Sesión cerrada");pintar();return}
  if(e.target.id==="preiniciar"){const b=e.target;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Volver a 100.000 y borrar inversiones e historial: toque otra vez";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="Reiniciar"}},5000);return}api("/practica/reiniciar",{}).then(r=>{P=r;aviso("Cuenta de práctica reiniciada");pintar()}).catch(x=>aviso(x.message));return}
@@ -219,8 +239,8 @@ document.addEventListener("click",e=>{const est=e.target.closest("[data-e]");if(
  const f=e.target.closest("[data-s]");if(f&&!e.target.closest("#det")&&!e.target.closest("#cta"))abrir(f.dataset.s)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#velo2").classList.contains("on"))cerrarCuenta();else cerrar();return}
  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".fila,.ind,.pfila")){e.preventDefault();abrir(e.target.dataset.s)}});
-document.addEventListener("input",e=>{if(e.target.id==="pmonto")pPrev()});
-document.addEventListener("submit",e=>{if(e.target.id==="ctaF"){e.preventDefault();enviarCuenta(e.target)}if(e.target.id==="ctaC"){e.preventDefault();enviarCodigo(e.target)}if(e.target.id==="pform"){e.preventDefault();pComprar()}});
+document.addEventListener("input",e=>{if(e.target.id==="pmonto")pPrev();if(e.target.closest&&e.target.closest("#renv")){E[e.target.name]=e.target.value;if(E.listo){E.listo="";$("#renvB").textContent="Revisar envío";$("#renvR").textContent=""}}});
+document.addEventListener("submit",e=>{if(e.target.id==="ctaF"){e.preventDefault();enviarCuenta(e.target)}if(e.target.id==="ctaC"){e.preventDefault();enviarCodigo(e.target)}if(e.target.id==="pform"){e.preventDefault();pComprar()}if(e.target.id==="renv"){e.preventDefault();enviarReal()}});
 pintarCuenta();
 let tq;$("#q").addEventListener("input",e=>{clearTimeout(tq);tq=setTimeout(()=>{S.filtro=e.target.value;pintar()},150)});
 const h=location.hash.slice(1);if(h&&$(`#tabs [data-t="${h}"]`)){S.tab=h;$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===h))}
