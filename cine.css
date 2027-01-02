@@ -1,0 +1,63 @@
+/* Portada oscura animada · color dólar con trama y acentos dorados */
+:root{color-scheme:dark;--bg:#06100b;--fondo2:#0e1d14;--linea:rgba(190,222,170,.14);--tx:#eef5e9;--ts:#9db09a;--verde:#3ee28a;--verde2:#3ee28a;--rojo:#ff7a70;--suave:#10251a;--dolar:#bfe3a6;--dolarcl:#10251a;--oro:#e6c170}
+html{background:#06100b}body{background:transparent!important}
+#cine-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.cab{background:rgba(6,16,11,.86)!important}
+.marca small{color:var(--oro)}
+.buscar{border:1px solid var(--linea)}.buscar input::placeholder{color:var(--ts)}
+.btn{background:linear-gradient(135deg,#f3d58f,#c99c3f)!important;color:#1b1303!important;box-shadow:0 6px 18px rgba(230,193,112,.18)}
+.btn.sec,.real .btn.sec{background:transparent!important;color:var(--tx)!important;border:1px solid rgba(230,193,112,.45)!important;box-shadow:none}
+.tabs button.on,#tabs button[data-t].on{color:var(--oro)!important;border-color:var(--oro)!important}
+#tabs button[data-t="real"]{color:var(--ts)}.tabs .sep{background:var(--linea)}
+.cinta,.pie{background:rgba(12,27,18,.82)!important}
+.chip{color:var(--tx);border:1px solid var(--linea)}.chip:hover,.fila:hover{background:#14291c!important}
+body .ind:not(.sgind),body .ind.sgind,body .prod,body .datos div,body .vacia,body .pform,body .presumen>div:not(.ptotal),body .ptar-zona .ptab>div:not(.ptab-tot){background:linear-gradient(160deg,rgba(23,46,31,.92),rgba(11,24,16,.92))!important;border:1px solid var(--linea)!important}
+.ind,.prod{animation:cSube .6s ease both}.ind:nth-child(2){animation-delay:.08s}.ind:nth-child(3){animation-delay:.16s}.ind:nth-child(4){animation-delay:.24s}
+.ind:hover,.prod:hover{box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(230,193,112,.35)}
+.ind .t .pais{background:#06100b}.sgind{border-color:rgba(230,193,112,.35)!important}
+.estado{background:#14261b}.estado.ab,.pchip{background:#123221;color:var(--verde)}
+.vivo{background:rgba(255,122,112,.14)}
+.estrella{color:#52675a}.estrella.on{color:var(--oro)}
+.logo img{background:#fff}.logo .pt{border-color:#06100b}
+svg path[stroke="#0a8f3a"]{stroke:#3ee28a}svg path[stroke="#c62828"]{stroke:#ff7a70}
+svg stop[stop-color="#0a8f3a"]{stop-color:#3ee28a}
+.det{background:#0b1a11!important;border:1px solid var(--linea)}.velo{background:rgba(0,0,0,.65)}
+.det .top .x{background:#16291d;color:var(--tx)}
+.rangos button{color:var(--ts)}.rangos button.on{color:var(--oro);box-shadow:inset 0 0 0 1px var(--oro)}
+#graf .tip,.toast{background:#f3d58f!important;color:#1b1303}
+input,select{background:#081510!important;color:var(--tx)!important;border-color:rgba(190,222,170,.25)!important}
+.buscar input{background:none!important}
+.prapidos button{background:#10251a;color:var(--tx)}
+.pinv{background:linear-gradient(135deg,#10251a,#0a1810);border-color:var(--linea)}.pskc{border-color:rgba(230,193,112,.35)}
+.real{background:#0b1a11;border-color:rgba(230,193,112,.3)}
+.real-saldo{background:#0e1f15!important;border-color:var(--linea)}.real-saldo>div+div{border-color:var(--linea)}
+.real-saldo b,.real-sub,.ingreso h3{color:var(--tx)!important}.real-saldo small,.real-saldo em,.real-saldo b i,.ingreso p,.rmov span:first-child,.real-carga{color:var(--ts)}
+.rmov{border-color:var(--linea)}.rent{color:var(--verde)}.rsal{color:var(--tx)}
+.banda-prac{background-color:#1c2c14!important;border-color:rgba(230,193,112,.4)!important;color:#f1e3b8!important;background-image:none!important}
+.banda-prac b{background:var(--oro)!important;color:#1b1303!important}
+.ptab-tot{background:#16291a!important;background-image:none!important;border-color:rgba(230,193,112,.4)!important}
+.ptotal{background:#16291a!important}
+
+/* portada */
+.hero{position:relative;overflow:hidden;margin-top:22px;border-radius:26px;border:1px solid rgba(230,193,112,.28);padding:30px;display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:center;background:radial-gradient(circle at 80% 40%,rgba(230,193,112,.16),transparent 55%),linear-gradient(135deg,#12291b,#081209)}
+.hero h1{margin:0;font-size:clamp(30px,5vw,54px);line-height:1.04;letter-spacing:-1.4px}
+.hero h1 em{display:block;font-style:normal;background:linear-gradient(100deg,#c99c3f 20%,#fff3cf 40%,#c99c3f 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cBrillo 4s linear infinite}
+.hero p{color:var(--ts);max-width:520px;margin:14px 0 18px;font-size:16px}
+.hero .acc{display:flex;gap:10px;flex-wrap:wrap}
+.esc{position:relative;height:250px;perspective:700px}
+.moneda{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 20deg,#8a6a24,#fbe6a8,#a67f2e,#ffefc0,#8a6a24);box-shadow:0 0 50px rgba(230,193,112,.45);animation:cGira 3.5s ease-in-out infinite alternate}
+.moneda img{width:96px;height:96px;border-radius:50%}
+.orb{position:absolute;left:50%;top:50%;border:1px dashed rgba(230,193,112,.3);border-radius:50%;animation:cRueda 22s linear infinite}
+.orb.a{width:190px;height:190px;margin:-95px}.orb.b{width:250px;height:250px;margin:-125px;animation-duration:34s;animation-direction:reverse}
+.orb i{position:absolute;left:50%;top:-14px;width:28px;height:28px;margin-left:-14px;border-radius:50%;display:grid;place-items:center;background:#17331f;border:1px solid var(--oro);color:var(--oro);font:800 13px Inter;font-style:normal}
+.orb i+i{top:auto;bottom:-14px}
+.barras{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;gap:5px;align-items:flex-end;opacity:.4}
+.barras i{flex:1;background:linear-gradient(#e6c170,#2c4a32);border-radius:3px 3px 0 0;height:30%;animation:cBarra 2.4s ease-in-out infinite alternate}
+@keyframes cSube{from{opacity:0;transform:translateY(18px)}}
+@keyframes cBrillo{to{background-position:-250% 0}}
+@keyframes cGira{from{transform:rotateY(-32deg)}to{transform:rotateY(32deg)}}
+@keyframes cRueda{to{transform:rotate(360deg)}}
+@keyframes cBarra{to{height:100%}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:22px}.esc{height:260px}}
+@media(prefers-reduced-motion:reduce){.hero *,.ind,.prod,.cinta>div{animation:none!important}}
+.ptar{align-self:start;min-width:0}
