@@ -44,7 +44,7 @@ function movimientos(){const a=[...S.d.acciones,...S.d.cripto,...S.d.colombia.fi
 function monedasSky(){const k=buscarO("SKC");return`<h2>Portafolio</h2><p class="sub">SkyNet Coin, la moneda del ecosistema SkyNet Genesis, y el dólar digital SGUSD.</p><div class="carrusel">${k?tarjetaInd(k):""}<a class="ind sgind" href="https://sgusd.skynetgenesis.com" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="t">SGUSD${VER} <span class="estado ab" style="margin-left:auto">Estable</span></div><div class="p" style="margin-top:34px">US$ 1,00</div><div class="c" style="color:var(--ts)">Dólar digital de SkyNet Genesis · Abrir billetera →</div></a></div>`}
 function productos(){return`<h2>Productos SkyNet Genesis</h2><p class="sub">Los servicios propios del ecosistema SkyNet Genesis.</p><div class="productos">
  <a class="prod" href="https://skc.skynetgenesis.com/" target="_blank" rel="noopener"><div class="cab2"><img src="logo-skc.png?v=2" alt=""><div><b>SkyNet Coin (SKC)</b><br><small style="color:var(--ts)">Moneda digital en la red Polygon</small></div></div><p>Emisión fija de 50 millones, código público y verificado. Precio en vivo y billetera propia.</p><span style="color:var(--verde);font-weight:700">Ver SkyNet Coin →</span></a>
- <a class="prod" href="https://sgusd.skynetgenesis.com" target="_blank" rel="noopener"><div class="cab2"><img src="logo-sgusd.png" alt=""><div><b>Dólar SkyNet (SGUSD)</b><br><small style="color:var(--ts)">Billetera en dólares digitales</small></div></div><p>Envíe y reciba dólares digitales al instante y con bitácora sellada en Polygon.</p><span style="color:var(--verde);font-weight:700">Abrir la billetera →</span></a>
+ <a class="prod" href="https://sgusd.skynetgenesis.com" target="_blank" rel="noopener"><div class="cab2"><img src="logo-sgusd.png" alt=""><div><b>Dólar SkyNet (SGUSD)</b><br><small style="color:var(--ts)">Billetera en dólares digitales</small></div></div><p>Envíe y reciba dólares digitales al instante, con bitácora sellada en Polygon.</p><span style="color:var(--verde);font-weight:700">Abrir la billetera →</span></a>
  </div>`}
 function pintar(){const v=$("#vista"),t=S.tab,q=S.filtro.trim().toLowerCase();let h="";
  if(!S.d){if(t==="practica"||t==="real"){v.innerHTML=t==="real"?real():practica()}return}
@@ -65,7 +65,7 @@ function cinta(){const a=[...S.d.indices.slice(0,3),buscarO("COP=X"),...S.d.crip
 
 // ---------- cuentas: REAL (billetera SGUSD) y PRÁCTICA (saldo virtual) ----------
 const BASE="https://sgusd.apps.skynetgenesis.com/api",BANCO="https://sgusd.skynetgenesis.com";
-const GOOGLE_ID=""; // ID público del cliente OAuth; vacío = botón de Google oculto
+const GOOGLE_ID="714918696893-drkuiij392taf7i4rb4nfgetabuve335.apps.googleusercontent.com"; // ID público del cliente OAuth
 let E={para:"",monto:"",pin:"",nota:"",listo:"",llave:""};
 try{localStorage.removeItem("skm_sesion")}catch(e){}
 let SES=(()=>{try{const s=JSON.parse(sessionStorage.getItem("skm_sesion")||"null");return s&&s.token&&s.exp>Date.now()?s:null}catch(e){return null}})();
